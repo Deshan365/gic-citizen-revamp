@@ -168,6 +168,9 @@ export function Assistant() {
     }
   }, [routeMode, setMode])
 
+  /* An answer is on its way or still streaming in. */
+  const answering = !!phase || turns.some((turn) => turn.role === "assistant" && turn.streaming)
+
   const ask = React.useCallback(
     (text: string, intent?: Intent) => {
       busy.current = true
@@ -420,7 +423,10 @@ export function Assistant() {
                 <MessageScrollerViewport
                   aria-label={t.chat.conversation}
                   tabIndex={0}
-                  className="scroll-fade-t motion-safe:scroll-smooth"
+                  /* The scroller places the thread itself. The browser's own scroll
+                     anchoring fought it on every streamed line (the view bounced
+                     22 px down and back), so it is off here. */
+                  className="scroll-fade-t [overflow-anchor:none] motion-safe:scroll-smooth"
                 >
                   <MessageScrollerContent className="mx-auto w-full max-w-[50rem] gap-6 px-4 pt-6 pb-4">
                     {pageTopic ? (
@@ -503,7 +509,7 @@ export function Assistant() {
           <div key="composer" style={{ viewTransitionName: "gic-composer" }}>
             <Composer
               ref={composer}
-              busy={!!phase || turns.some((turn) => turn.role === "assistant" && turn.streaming)}
+              busy={answering}
               onStop={stop}
               quiet={travelling}
               examples={hero ? starters.map((chip) => chip.label) : undefined}
