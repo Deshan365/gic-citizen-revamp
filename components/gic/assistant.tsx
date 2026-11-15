@@ -15,7 +15,7 @@ import { flushSync } from "react-dom"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { createPortal } from "react-dom"
-import { ArrowDownIcon, SquarePenIcon } from "lucide-react"
+import { ArrowDownIcon, PlusIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import {
@@ -401,7 +401,7 @@ export function Assistant() {
                     else newChat()
                   }}
                 >
-                  <SquarePenIcon data-icon="inline-start" className="size-[1.125rem]" />
+                  <PlusIcon data-icon="inline-start" className="size-5" strokeWidth={1.75} />
                   <span className="hidden sm:inline">{t.chat.newChat}</span>
                 </Button>,
                 newChatSlot

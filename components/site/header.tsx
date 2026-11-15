@@ -4,17 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Menu } from "@base-ui/react/menu"
-import {
-  CheckIcon,
-  ChevronDownIcon,
-  GlobeIcon,
-  LandmarkIcon,
-  LayoutGridIcon,
-  MenuIcon,
-  MoonIcon,
-  SearchIcon,
-  SunIcon,
-} from "lucide-react"
+import { CheckIcon, LandmarkIcon, MenuIcon, MoonIcon, SearchIcon } from "lucide-react"
 import { useTheme } from "next-themes"
 
 import { cn } from "@/lib/utils"
@@ -25,16 +15,15 @@ import { Badge } from "@/components/ui/badge"
 const FOCUS =
   "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 
-/* Short language codes for the narrowest phones, each in its own script. */
-const LANG_SHORT: Record<Lang, string> = { en: "EN", si: "සිං", ta: "த" }
-
 /** Where a page can put its own header action, such as New chat. */
 export const HEADER_ACTIONS_ID = "gic-header-actions"
 
 /**
- * One quiet bar: who this is on the left, then the page's own action, theme
- * and language on the right. It is its own view-transition layer, so it holds
- * still while the page moves between landing and chat.
+ * One quiet bar. Left: who this is, and on wide browse pages the sections.
+ * Right: the page's own action (New chat), then the few things worth a
+ * permanent place, then one Menu that holds everything else. On a phone the
+ * bar is only the crest, New chat and Menu. It is its own view-transition
+ * layer, so it holds still while the page moves between landing and chat.
  */
 export function SiteHeader() {
   const lang = useLang()
@@ -57,7 +46,7 @@ export function SiteHeader() {
       </a>
       <div
         className={cn(
-          "mx-auto flex h-16 items-center justify-between gap-2 px-4",
+          "mx-auto flex h-16 items-center justify-between gap-3 px-4",
           assistant ? "max-w-[50rem]" : "max-w-6xl sm:px-6"
         )}
       >
@@ -71,37 +60,24 @@ export function SiteHeader() {
               <LandmarkIcon className="size-[1.125rem]" strokeWidth={2} aria-hidden="true" />
             </span>
             <span className="truncate text-[0.9375rem] font-medium tracking-tight" aria-hidden="true">
-              {/* Browse pages share the bar with their sections, so a long
-                  Sinhala or Tamil name waits for a wide screen. */}
-              <span className={assistant ? "md:hidden" : lang === "en" ? "max-[400px]:hidden lg:hidden" : "max-[400px]:hidden 2xl:hidden"}>
-                {t.site.short}
-              </span>
-              <span className={assistant ? "hidden md:inline" : lang === "en" ? "hidden lg:inline" : "hidden 2xl:inline"}>
-                {t.site.name}
-              </span>
+              {/* The full name needs room: on browse pages it shares the bar
+                  with the sections, so it waits for a wide screen. */}
+              <span className={assistant ? "md:hidden" : "xl:hidden"}>{t.site.short}</span>
+              <span className={assistant ? "hidden md:inline" : "hidden xl:inline"}>{t.site.name}</span>
             </span>
           </Link>
-          <Badge
-            variant="outline"
-            className="hidden shrink-0 font-normal text-muted-foreground min-[25rem]:inline-flex"
-          >
+          <Badge variant="outline" className="hidden shrink-0 font-normal text-muted-foreground sm:inline-flex">
             {t.site.beta}
           </Badge>
           {assistant ? null : <SectionNav />}
         </div>
-        <div className="relative flex shrink-0 items-center gap-0.5">
-          {/* A page action sits just before the theme and language controls but
-              out of their flow, so those never shift when it comes and goes. */}
-          <div
-            id={HEADER_ACTIONS_ID}
-            className="absolute end-full top-1/2 me-1 flex -translate-y-1/2 items-center"
-          />
+        <div className="relative flex shrink-0 items-center gap-1">
+          {/* A page action sits just before the controls but out of their
+              flow, so nothing shifts when it comes and goes. */}
+          <div id={HEADER_ACTIONS_ID} className="absolute end-full top-1/2 me-1 flex -translate-y-1/2 items-center" />
           {assistant ? null : <SearchLink />}
-          <BrowseMenu assistant={assistant} />
-          {/* On a phone's browse pages the theme moves into Menu, to make room for Search. */}
-          <ThemeToggle className={assistant ? undefined : "max-sm:hidden"} />
-          <LanguageSwitch />
-          <LanguageMenu />
+          <LanguageLinks />
+          <SiteMenu assistant={assistant} />
         </div>
       </div>
     </header>
@@ -114,29 +90,6 @@ const ICON_BUTTON = cn(
   FOCUS
 )
 
-function ThemeToggle({ className }: { className?: string }) {
-  const t = useT()
-  const { resolvedTheme, setTheme } = useTheme()
-  /* False on the server and during hydration, true after: the stored theme
-     is only known in the browser. */
-  const mounted = React.useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false
-  )
-  const dark = mounted && resolvedTheme === "dark"
-  return (
-    <button
-      type="button"
-      aria-label={dark ? t.site.toLight : t.site.toDark}
-      onClick={() => setTheme(dark ? "light" : "dark")}
-      className={cn(ICON_BUTTON, className)}
-    >
-      {dark ? <SunIcon className="size-5" /> : <MoonIcon className="size-5" />}
-    </button>
-  )
-}
-
 function usePathFor() {
   const pathname = usePathname()
   return (next: Lang) => {
@@ -147,19 +100,16 @@ function usePathFor() {
 }
 
 /**
- * Wide screens: the three languages side by side, each in its own script and
- * with its own lang. They are links, because choosing one goes to the same
- * page in that language. The current one sits raised in the track.
+ * Wide screens: the three languages as plain links, each in its own script,
+ * so a Sinhala or Tamil reader never has to find them inside a menu. The
+ * current one is in the text colour; the others are quiet.
  */
-function LanguageSwitch() {
+function LanguageLinks() {
   const lang = useLang()
   const t = useT()
   const pathFor = usePathFor()
   return (
-    <nav
-      aria-label={t.site.language}
-      className="ms-1.5 hidden items-center gap-0.5 rounded-full bg-muted p-1 sm:flex"
-    >
+    <nav aria-label={t.site.language} className="hidden items-center md:flex">
       {LANGS.map((id) => (
         <Link
           key={id}
@@ -168,9 +118,7 @@ function LanguageSwitch() {
           hrefLang={id}
           aria-current={id === lang ? "true" : undefined}
           className={cn(
-            "inline-flex h-9 items-center rounded-full px-3.5 text-sm font-medium text-muted-foreground transition-[background-color,color] duration-150 ease-out hover:text-foreground aria-[current=true]:bg-card aria-[current=true]:text-foreground aria-[current=true]:shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_rgb(0_0_0/0.04)] dark:aria-[current=true]:bg-neutral-700 dark:aria-[current=true]:shadow-none",
-            /* The track is 44 px tall; each pill is the whole track's height to tap. */
-            "relative after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']",
+            "inline-flex h-11 items-center rounded-full px-2.5 text-sm text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground",
             FOCUS
           )}
         >
@@ -181,56 +129,9 @@ function LanguageSwitch() {
   )
 }
 
-/** Small screens: the same three links behind one button. */
-function LanguageMenu() {
-  const lang = useLang()
-  const t = useT()
-  const pathFor = usePathFor()
-  return (
-    <Menu.Root>
-      <Menu.Trigger
-        aria-label={`${t.site.language}: ${LANG_LABEL[lang]}`}
-        className={cn(
-          "ms-0.5 inline-flex h-11 items-center gap-1.5 rounded-full bg-muted ps-3 pe-2.5 text-sm font-medium text-foreground transition-[background-color,scale] duration-150 ease-out hover:bg-accent active:scale-[0.96] data-[popup-open]:bg-accent sm:hidden",
-          FOCUS
-        )}
-      >
-        <GlobeIcon className="size-4 text-muted-foreground" aria-hidden="true" />
-        <span lang={lang} className="max-[420px]:hidden">{LANG_LABEL[lang]}</span>
-        <span lang={lang} aria-hidden="true" className="min-[421px]:hidden">{LANG_SHORT[lang]}</span>
-        <ChevronDownIcon
-          className="size-4 text-muted-foreground transition-transform duration-150 ease-out in-data-[popup-open]:rotate-180"
-          aria-hidden="true"
-        />
-      </Menu.Trigger>
-      <Menu.Portal>
-        <Menu.Positioner side="bottom" align="end" sideOffset={8} className="z-50">
-          <Menu.Popup
-            className="min-w-44 origin-[var(--transform-origin)] rounded-2xl border border-transparent bg-popover p-1.5 text-popover-foreground shadow-[0_8px_24px_rgb(0_0_0/0.12),0_2px_6px_rgb(0_0_0/0.08),0_0_0_1px_rgb(0_0_0/0.06)] outline-none transition-[opacity,scale] duration-150 ease-out data-[ending-style]:scale-[0.96] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.96] data-[starting-style]:opacity-0 motion-reduce:data-[ending-style]:scale-100 motion-reduce:data-[starting-style]:scale-100 dark:shadow-[0_8px_24px_rgb(0_0_0/0.5),0_0_0_1px_rgb(255_255_255/0.08)]"
-          >
-            {LANGS.map((id) => (
-              <Menu.LinkItem
-                key={id}
-                lang={id}
-                hrefLang={id}
-                aria-current={id === lang ? "true" : undefined}
-                render={<Link href={pathFor(id)} />}
-                className="flex h-11 items-center justify-between gap-6 rounded-xl px-3 text-[0.9375rem] outline-none data-[highlighted]:bg-accent"
-              >
-                {LANG_LABEL[id]}
-                {id === lang ? <CheckIcon className="size-4" aria-hidden="true" /> : null}
-              </Menu.LinkItem>
-            ))}
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
-    </Menu.Root>
-  )
-}
-
 export { ICON_BUTTON }
 
-/** The browse side's sections, in the bar on wide screens. */
+/** The site's sections: the assistant and the three ways to browse. */
 function useSections() {
   const lang = useLang()
   const t = useT()
@@ -252,8 +153,8 @@ function SectionNav() {
   const pathname = usePathname()
   const sections = useSections()
   return (
-    <nav aria-label={t.site.mainNav} className="ms-4 hidden lg:block">
-      <ul className="flex items-center gap-0.5">
+    <nav aria-label={t.site.mainNav} className="ms-3 hidden lg:block">
+      <ul className="flex items-center">
         {sections.map((s) => {
           const current = s.match(pathname)
           return (
@@ -262,7 +163,7 @@ function SectionNav() {
                 href={s.href}
                 aria-current={current ? "page" : undefined}
                 className={cn(
-                  "inline-flex h-11 items-center rounded-full px-3.5 text-sm text-muted-foreground transition-[background-color,color] duration-150 ease-out hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground",
+                  "inline-flex h-11 items-center rounded-full px-3 text-sm text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground",
                   FOCUS
                 )}
               >
@@ -276,58 +177,7 @@ function SectionNav() {
   )
 }
 
-/**
- * One button for the sections where they are not in the bar: always on the
- * landing and chat ("Browse"), and on narrow browse pages ("Menu").
- */
-function BrowseMenu({ assistant }: { assistant: boolean }) {
-  const t = useT()
-  const pathname = usePathname()
-  const sections = useSections()
-  const b = t.browse.nav
-  return (
-    <Menu.Root>
-      <Menu.Trigger
-        aria-label={assistant ? b.browseLabel : b.menu}
-        className={cn(
-          "inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-2.5 text-sm text-foreground transition-[background-color,scale] duration-150 ease-out hover:bg-accent active:scale-[0.96] data-[popup-open]:bg-accent",
-          !assistant && "lg:hidden",
-          FOCUS
-        )}
-      >
-        {assistant ? (
-          <LayoutGridIcon className="size-[1.125rem]" strokeWidth={1.75} aria-hidden="true" />
-        ) : (
-          <MenuIcon className="size-5" strokeWidth={1.75} aria-hidden="true" />
-        )}
-        <span className={cn("pe-1", assistant ? "hidden sm:inline" : "inline")}>{assistant ? b.browse : b.menu}</span>
-      </Menu.Trigger>
-      <Menu.Portal>
-        <Menu.Positioner side="bottom" align="end" sideOffset={8} className="z-50">
-          <Menu.Popup className="min-w-52 origin-[var(--transform-origin)] rounded-2xl border border-transparent bg-popover p-1.5 text-popover-foreground shadow-[0_8px_24px_rgb(0_0_0/0.12),0_2px_6px_rgb(0_0_0/0.08),0_0_0_1px_rgb(0_0_0/0.06)] outline-none transition-[opacity,scale] duration-150 ease-out data-[ending-style]:scale-[0.96] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.96] data-[starting-style]:opacity-0 motion-reduce:data-[ending-style]:scale-100 motion-reduce:data-[starting-style]:scale-100 dark:shadow-[0_8px_24px_rgb(0_0_0/0.5),0_0_0_1px_rgb(255_255_255/0.08)]">
-            {sections.map((s) => {
-              const current = s.match(pathname)
-              return (
-                <Menu.LinkItem
-                  key={s.href}
-                  aria-current={current ? "page" : undefined}
-                  render={<Link href={s.href} />}
-                  className="flex h-11 items-center justify-between gap-6 rounded-xl px-3 text-[0.9375rem] outline-none data-[highlighted]:bg-accent"
-                >
-                  {s.label}
-                  {current ? <CheckIcon className="size-4" aria-hidden="true" /> : null}
-                </Menu.LinkItem>
-              )
-            })}
-            {assistant ? null : <ThemeItem />}
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
-    </Menu.Root>
-  )
-}
-
-/** Search is the main way in, so every browse page keeps it one tap away. */
+/** Search keeps a place in the bar on browse pages: it is the main way in. */
 function SearchLink() {
   const lang = useLang()
   const t = useT()
@@ -338,45 +188,109 @@ function SearchLink() {
       href={`/${lang}/search`}
       aria-label={t.browse.home.searchLabel}
       aria-current={here ? "page" : undefined}
-      className={cn(
-        "inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full px-2.5 text-sm text-muted-foreground transition-[background-color,color,scale] duration-150 ease-out hover:bg-accent hover:text-foreground active:scale-[0.96] aria-[current=page]:bg-muted aria-[current=page]:text-foreground me-1 border border-input/40 bg-card ps-3 pe-4",
-        FOCUS
-      )}
+      className={cn(ICON_BUTTON, "max-md:hidden aria-[current=page]:bg-muted")}
     >
-      <SearchIcon className="size-[1.125rem]" strokeWidth={1.75} aria-hidden="true" />
-      {/* Sinhala and Tamil words are wider; a narrow phone keeps the icon only. */}
-      <span>{t.browse.nav.search}</span>
+      <SearchIcon className="size-5" strokeWidth={1.75} aria-hidden="true" />
     </Link>
   )
 }
 
-/** Dark mode as a menu item, for phones where the bar has no room for it. */
-function ThemeItem() {
+const ITEM =
+  "flex h-11 items-center justify-between gap-6 rounded-xl px-3 text-[0.9375rem] outline-none data-[highlighted]:bg-accent"
+
+/**
+ * The one menu. Everything that is not in the bar lives here: the sections
+ * (on phones and on the landing and chat), search, the language on phones,
+ * and dark mode.
+ */
+function SiteMenu({ assistant }: { assistant: boolean }) {
+  const lang = useLang()
   const t = useT()
+  const pathname = usePathname()
+  const pathFor = usePathFor()
+  const sections = useSections()
+  const b = t.browse.nav
   const { resolvedTheme, setTheme } = useTheme()
   const dark = resolvedTheme === "dark"
   return (
-    <Menu.CheckboxItem
-      closeOnClick={false}
-      checked={dark}
-      onCheckedChange={(on) => setTheme(on ? "dark" : "light")}
-      className="mt-1 flex h-11 items-center justify-between gap-6 rounded-xl border-t px-3 text-[0.9375rem] outline-none data-[highlighted]:bg-accent sm:hidden"
-    >
-      {t.browse.nav.theme}
-      <span
-        aria-hidden="true"
-        className={cn(
-          "relative h-6 w-10 rounded-full bg-muted transition-colors duration-150",
-          dark && "bg-primary"
-        )}
-      >
-        <span
-          className={cn(
-            "absolute top-0.5 size-5 rounded-full bg-card shadow-sm transition-[inset-inline-start] duration-150",
-            dark ? "start-[1.125rem]" : "start-0.5"
-          )}
-        />
-      </span>
-    </Menu.CheckboxItem>
+    <Menu.Root>
+      <Menu.Trigger aria-label={b.menu} className={cn(ICON_BUTTON, "data-[popup-open]:bg-accent")}>
+        <MenuIcon className="size-5" strokeWidth={1.75} aria-hidden="true" />
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Positioner side="bottom" align="end" sideOffset={8} className="z-50">
+          <Menu.Popup className="max-h-[var(--available-height)] min-w-60 origin-[var(--transform-origin)] overflow-y-auto overscroll-contain rounded-2xl border border-transparent bg-popover p-1.5 text-popover-foreground shadow-[0_8px_24px_rgb(0_0_0/0.12),0_2px_6px_rgb(0_0_0/0.08),0_0_0_1px_rgb(0_0_0/0.06)] outline-none transition-[opacity,scale] duration-150 ease-out data-[ending-style]:scale-[0.96] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.96] data-[starting-style]:opacity-0 motion-reduce:data-[ending-style]:scale-100 motion-reduce:data-[starting-style]:scale-100 dark:shadow-[0_8px_24px_rgb(0_0_0/0.5),0_0_0_1px_rgb(255_255_255/0.08)]">
+            {/* Sections: always here on the landing and chat; on browse pages
+                only until the bar has room for them. */}
+            <Menu.Group className={assistant ? undefined : "lg:hidden"}>
+              {sections.map((s) => {
+                const current = s.match(pathname)
+                return (
+                  <Menu.LinkItem
+                    key={s.href}
+                    aria-current={current ? "page" : undefined}
+                    render={<Link href={s.href} />}
+                    className={ITEM}
+                  >
+                    {s.label}
+                    {current ? <CheckIcon className="size-4" aria-hidden="true" /> : null}
+                  </Menu.LinkItem>
+                )
+              })}
+            </Menu.Group>
+            <Menu.LinkItem
+              render={<Link href={`/${lang}/search`} />}
+              className={cn(ITEM, "justify-start gap-3", assistant ? undefined : "md:hidden")}
+            >
+              <SearchIcon className="size-4 text-muted-foreground" aria-hidden="true" />
+              {b.search}
+            </Menu.LinkItem>
+
+            {/* Language: in the bar from md up, here on phones. */}
+            <Menu.Separator className="mx-3 my-1.5 h-px bg-border md:hidden" />
+            <Menu.Group className="md:hidden">
+              <Menu.GroupLabel className="px-3 pt-1 pb-1 text-sm text-muted-foreground">{t.site.language}</Menu.GroupLabel>
+              {LANGS.map((id) => (
+                <Menu.LinkItem
+                  key={id}
+                  lang={id}
+                  hrefLang={id}
+                  aria-current={id === lang ? "true" : undefined}
+                  render={<Link href={pathFor(id)} />}
+                  className={ITEM}
+                >
+                  {LANG_LABEL[id]}
+                  {id === lang ? <CheckIcon className="size-4" aria-hidden="true" /> : null}
+                </Menu.LinkItem>
+              ))}
+            </Menu.Group>
+
+            <Menu.Separator className="mx-3 my-1.5 h-px bg-border" />
+            <Menu.CheckboxItem
+              closeOnClick={false}
+              checked={dark}
+              onCheckedChange={(on) => setTheme(on ? "dark" : "light")}
+              className={ITEM}
+            >
+              <span className="flex items-center gap-3">
+                <MoonIcon className="size-4 text-muted-foreground" aria-hidden="true" />
+                {b.theme}
+              </span>
+              <span
+                aria-hidden="true"
+                className={cn("relative h-6 w-10 shrink-0 rounded-full bg-muted transition-colors duration-150", dark && "bg-primary")}
+              >
+                <span
+                  className={cn(
+                    "absolute top-0.5 size-5 rounded-full bg-card shadow-sm transition-[inset-inline-start] duration-150",
+                    dark ? "start-[1.125rem]" : "start-0.5"
+                  )}
+                />
+              </span>
+            </Menu.CheckboxItem>
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
   )
 }
