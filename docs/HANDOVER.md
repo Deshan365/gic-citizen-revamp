@@ -2,6 +2,8 @@
 
 This is a working, clickable prototype of the Government Information Center (GIC) citizen portal. It covers the AI assistant (landing and chat) and the browse side (services, documents and departments). It is a front-end prototype: there is no backend, every answer and catalogue entry is sample content, and nothing a citizen types leaves the browser.
 
+Status: up to date with `main` at `d488d6b` (15 Nov 2026), which is what the live prototype runs.
+
 | | |
 |---|---|
 | Live prototype | https://gic-citizen-revamp.vercel.app |
@@ -86,7 +88,8 @@ components/
     info-dialogs.tsx      "Your privacy" and "How it works" dialogs
     lang-context.tsx      useLang() and useT()
   browse/                 the browse side (section 7)
-  site/                   header, footer, departments A to Z list
+  site/                   header (with the menu), footer, departments A to Z list
+  theme-provider.tsx      light and dark (no library), useTheme()
   ui/                     shadcn and AI Elements components (registry code; upgrade with the shadcn CLI)
 lib/
   i18n.ts                 every interface string in en, si and ta
@@ -190,8 +193,9 @@ Rules the pages rely on:
 
 ## 8. Header and menu (`components/site/header.tsx`)
 
-- Phone: crest and "GIC", New chat (on the chat page) and Menu.
-- Desktop: crest, name and Beta; on browse pages the four sections sit on the screen's centre line; Search; Menu.
+- Phone: crest and "GIC", New chat (a plus, on the chat page only) and Menu. Search, the sections and the languages are all inside Menu.
+- Desktop: crest, name and Beta on the left; on browse pages the four sections (Ask, Services, Documents, Departments) sit on the screen's centre line; on the right, Search (browse pages) and Menu, with New chat before them on the chat page.
+- The languages appear only in Menu, on every screen size. This was a deliberate choice to keep the bar quiet; if research shows Sinhala and Tamil readers miss it, put them back in the bar.
 - **Menu** is a card that drops from the bar: a search field and close button, the four places as rows with an icon and a one-line description (the current one has a gold icon), and a settings band with the three languages and a light or dark button. Focus starts on the first row, Escape returns focus to Menu, choosing a link or searching closes it.
 - New chat is rendered by the assistant into a slot in the header (`HEADER_ACTIONS_ID`), so the header itself has no chat logic.
 
@@ -265,8 +269,11 @@ Rules the pages rely on:
 | `7820c6d` | Light mode by default |
 | `4fcf444` | Browse side: services, topics, documents, departments, search |
 | `946aa70` | Simpler header; plus icon for New chat |
-| `8673f3d` | Menu as a floating card |
+| `8673f3d` | Menu as a floating card (superseded by `4a7ffda`) |
 | `052c688` | Languages in the menu, centred sections, hard 1,000-character limit, fewer false personal-details warnings |
+| `8f2cff3` | This handover document |
+| `4a7ffda` | Menu redesigned with its own look: search first, described rows, a settings band for language and theme |
+| `d488d6b` | Own theme provider in place of next-themes (fixes a React 19 console error in development) |
 
 ---
 
