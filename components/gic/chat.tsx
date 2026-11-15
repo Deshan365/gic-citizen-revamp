@@ -422,12 +422,14 @@ export function Composer({
   /* The tray above the box shows only when there is something to say: the
      question is over the limit, or it looks like it holds personal details.
      The last message stays put while the tray slides away. */
+  /* The box stops at the limit; reaching it shows why, it does not block. */
+  const atLimit = value.length >= limit
   const over = value.length > limit
   /* Where any personal details sit, so they can be underlined in place. */
   const marks = React.useMemo(() => findPersonal(value), [value])
   const personal = marks.length > 0
   const mirror = React.useRef<HTMLDivElement>(null)
-  const notice: Notice | null = over ? "limit" : personal ? "personal" : null
+  const notice: Notice | null = atLimit ? "limit" : personal ? "personal" : null
   const [lastNotice, setLastNotice] = React.useState<Notice>("personal")
   if (notice && notice !== lastNotice) setLastNotice(notice)
   const shown = notice ?? lastNotice
@@ -576,6 +578,7 @@ export function Composer({
                 quiet && "placeholder:text-transparent placeholder:transition-none"
               )}
               aria-invalid={over || undefined}
+              maxLength={limit}
               aria-describedby={notice ? `${fieldId}-notice` : undefined}
               onFocus={() => setFocused(true)}
               onBlur={() => setFocused(false)}

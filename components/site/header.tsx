@@ -53,7 +53,7 @@ export function SiteHeader() {
       </a>
       <div
         className={cn(
-          "mx-auto flex h-16 items-center justify-between gap-3 px-4",
+          "relative mx-auto flex h-16 items-center justify-between gap-3 px-4",
           assistant ? "max-w-[50rem]" : "max-w-6xl sm:px-6"
         )}
       >
@@ -105,7 +105,6 @@ export function SiteHeader() {
             className="absolute end-full top-1/2 me-1 flex -translate-y-1/2 items-center"
           />
           {assistant ? null : <SearchLink />}
-          <LanguageLinks />
           <SiteMenu />
         </div>
       </div>
@@ -126,36 +125,6 @@ function usePathFor() {
     parts[1] = next
     return parts.join("/") || `/${next}`
   }
-}
-
-/**
- * Wide screens: the three languages as plain links, each in its own script,
- * so a Sinhala or Tamil reader never has to find them inside a menu. The
- * current one is in the text colour; the others are quiet.
- */
-function LanguageLinks() {
-  const lang = useLang()
-  const t = useT()
-  const pathFor = usePathFor()
-  return (
-    <nav aria-label={t.site.language} className="hidden items-center md:flex">
-      {LANGS.map((id) => (
-        <Link
-          key={id}
-          href={pathFor(id)}
-          lang={id}
-          hrefLang={id}
-          aria-current={id === lang ? "true" : undefined}
-          className={cn(
-            "inline-flex h-11 items-center rounded-full px-2.5 text-sm text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground",
-            FOCUS
-          )}
-        >
-          {LANG_LABEL[id]}
-        </Link>
-      ))}
-    </nav>
-  )
 }
 
 export { ICON_BUTTON }
@@ -195,7 +164,11 @@ function SectionNav() {
   const pathname = usePathname()
   const sections = useSections()
   return (
-    <nav aria-label={t.site.mainNav} className="ms-3 hidden lg:block">
+    <nav
+      aria-label={t.site.mainNav}
+      /* On the centre line of the screen, whatever the brand and actions weigh. */
+      className="absolute start-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 lg:block rtl:translate-x-1/2"
+    >
       <ul className="flex items-center">
         {sections.map((s) => {
           const current = s.match(pathname)
@@ -205,7 +178,7 @@ function SectionNav() {
                 href={s.href}
                 aria-current={current ? "page" : undefined}
                 className={cn(
-                  "inline-flex h-11 items-center rounded-full px-3 text-sm text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground",
+                  "inline-flex h-11 items-center rounded-full px-2.5 text-sm text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground",
                   FOCUS
                 )}
               >

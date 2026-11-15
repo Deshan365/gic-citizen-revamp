@@ -6,8 +6,9 @@
  */
 
 const PATTERNS: RegExp[] = [
-  /* Email address */
-  /[^\s@]+@[^\s@]+\.[a-z]{2,}/i,
+  /* Email address: word characters either side of the @, so code such as
+     "$@14" in pasted page source does not count */
+  /\b[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\b/i,
   /* Sri Lankan NIC: old (9 digits and V or X) and new (12 digits) */
   /\b\d{9}[vx]\b/i,
   /\b(?:19|20)\d{10}\b/,
@@ -24,7 +25,8 @@ const PATTERNS: RegExp[] = [
   /(?:கடவுச்சொல்|மறைச்சொல்)/,
   /* Someone giving a name */
   /(?<=\bmy (?:full )?name is\s+)\p{L}{2,}(?:\s+\p{Lu}\p{L}+)?/iu,
-  /(?<=\bname\s*[:=]\s*)\p{L}{2,}(?:\s+\p{Lu}\p{L}+)?/iu,
+  /* "Name: Kamal", written as prose; not "transition-name:gic" in code */
+  /(?<=(?:^|\s)name\s*:\s+)\p{L}{2,}(?:\s+\p{Lu}\p{L}+)?/iu,
   /(?<=මගේ\s+නම\s+)\S+/u,
   /(?<=என்\s+பெயர்\s+)\S+/u,
 ]
