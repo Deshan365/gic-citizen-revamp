@@ -21,6 +21,7 @@ import {
   PhoneIcon,
   PrinterIcon,
   SearchIcon,
+  SparklesIcon,
   TriangleAlertIcon,
   SquareIcon,
   CircleAlertIcon,
@@ -363,26 +364,57 @@ export function AnswerActions({ getText }: { getText: () => string }) {
 }
 
 
+export type Phase = "thinking" | "searching" | "writing"
+const PHASES: Phase[] = ["thinking", "searching", "writing"]
+const PHASE_ICON = { thinking: SparklesIcon, searching: SearchIcon, writing: PenLineIcon }
+
 /**
- * Task pattern (Trace), asks 8 and 18. Present tense while a step runs,
- * past tense once it is done. The shimmer stops under reduced motion and the
- * text still changes.
+ * Task pattern (Trace), asks 8 and 18, on one line: each step takes the place
+ * of the one before. The new step rises 6 px out of a 4 px blur over 300 ms,
+ * the old one leaves upward in 150 ms, and the icon cross-fades in from a
+ * quarter of its size. The running step shimmers, so there is a cue beyond
+ * motion. Under reduced motion the steps only cross-fade. Screen readers
+ * hear each step once, through the hidden live text.
  */
-export function Waiting({ phase }: { phase: "searching" | "writing" }) {
+export function Waiting({ phase }: { phase: Phase }) {
   const t = useT()
+  const current = PHASES.indexOf(phase)
   return (
-    <Trace role="status" aria-live="polite" className="text-base">
-      <TraceLine status={phase === "searching" ? "running" : undefined}>
-        <TraceIcon>{phase === "searching" ? <SearchIcon /> : <CheckIcon />}</TraceIcon>
-        <TraceTitle>{phase === "searching" ? t.chat.searching : t.chat.searched}</TraceTitle>
-      </TraceLine>
-      <TraceLine status={phase === "writing" ? "running" : "pending"}>
-        <TraceIcon>
-          <PenLineIcon />
-        </TraceIcon>
-        <TraceTitle>{t.chat.writing}</TraceTitle>
-      </TraceLine>
-    </Trace>
+    <div className="text-base">
+      <p role="status" aria-live="polite" className="sr-only">
+        {t.chat[phase]}
+      </p>
+      <Trace aria-hidden="true" className="grid">
+        {PHASES.map((step, i) => {
+          const Icon = PHASE_ICON[step]
+          const state = i === current ? "now" : i < current ? "past" : "next"
+          return (
+            <TraceLine
+              key={step}
+              data-step={state}
+              status={state === "now" ? "running" : undefined}
+              className={cn(
+                "col-start-1 row-start-1 [transition-property:opacity,translate,filter] ease-[cubic-bezier(0.2,0,0,1)]",
+                "data-[step=now]:translate-y-0 data-[step=now]:opacity-100 data-[step=now]:blur-none data-[step=now]:duration-300",
+                "data-[step=past]:-translate-y-1.5 data-[step=past]:opacity-0 data-[step=past]:blur-[4px] data-[step=past]:duration-150",
+                "data-[step=next]:translate-y-1.5 data-[step=next]:opacity-0 data-[step=next]:blur-[4px] data-[step=next]:duration-0",
+                "motion-reduce:translate-y-0! motion-reduce:blur-none!"
+              )}
+            >
+              <TraceIcon>
+                <Icon
+                  className={cn(
+                    "[transition-property:scale] duration-300 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:scale-100!",
+                    state === "now" ? "scale-100" : "scale-25"
+                  )}
+                />
+              </TraceIcon>
+              <TraceTitle>{t.chat[step]}</TraceTitle>
+            </TraceLine>
+          )
+        })}
+      </Trace>
+    </div>
   )
 }
 

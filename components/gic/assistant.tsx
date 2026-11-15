@@ -47,6 +47,7 @@ import {
   Suggestions,
   TOUCH,
   Waiting,
+  type Phase,
 } from "@/components/gic/chat"
 import {
   AlertDialog,
@@ -88,8 +89,10 @@ type Turn =
 type Stored = { turns: Turn[]; ctx: Context; pageTopic: string | null }
 
 const KEY = "gic-chat"
-const SEARCH_MS = 1600
-const WRITE_MS = 1600
+/* Thinking, then searching, then writing: one step at a time, one line. */
+const THINK_MS = 900
+const SEARCH_MS = 1300
+const WRITE_MS = 1300
 
 let counter = 0
 const uid = () => `${Date.now().toString(36)}-${counter++}`
@@ -121,7 +124,7 @@ export function Assistant() {
   const [entrance, setEntrance] = React.useState(routeMode === "hero")
   const [turns, setTurns] = React.useState<Turn[]>([])
   const [pageTopic, setPageTopic] = React.useState<string | null>(null)
-  const [phase, setPhase] = React.useState<null | "searching" | "writing">(null)
+  const [phase, setPhase] = React.useState<null | Phase>(null)
   const [ready, setReady] = React.useState(false)
   const [confirming, setConfirming] = React.useState(false)
   /* True for the first moments after leaving the landing, so the first
@@ -169,11 +172,14 @@ export function Assistant() {
     (text: string, intent?: Intent) => {
       busy.current = true
       setTurns((prev) => [...prev, { id: uid(), role: "citizen", text, intent, live: true }])
-      setPhase("searching")
+      setPhase("thinking")
       timers.current.push(
         window.setTimeout(() => {
+          if (alive.current) setPhase("searching")
+        }, THINK_MS),
+        window.setTimeout(() => {
           if (alive.current) setPhase("writing")
-        }, SEARCH_MS),
+        }, THINK_MS + SEARCH_MS),
         window.setTimeout(() => {
           if (!alive.current) return
           const out = getReply(text, lang, ctx.current, intent)
@@ -184,7 +190,7 @@ export function Assistant() {
             { id: uid(), role: "assistant", reply: out.reply, live: true, streaming: true },
           ])
           setPhase(null)
-        }, SEARCH_MS + WRITE_MS)
+        }, THINK_MS + SEARCH_MS + WRITE_MS)
       )
     },
     [lang]

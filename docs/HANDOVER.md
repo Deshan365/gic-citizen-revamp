@@ -124,6 +124,7 @@ cook/, cook-archive/      design iteration notes (brief, rounds, critiques); not
 - **One surface.** `app/[lang]/(assistant)/layout.tsx` renders `<Assistant />` once for both `/[lang]` and `/[lang]/chat`, so the box is the same element in both places. The pages themselves render nothing.
 - **New chat** (the plus in the header) asks for confirmation if there is a conversation, then returns to the landing with the box travelling back up. Browser Back and Forward run the same transitions.
 - **Answers** show: the answer, key facts, steps, the source document with a link, follow-up questions, thumbs up and down, Copy and Print. "I couldn't find that" answers say so plainly and offer rephrasings; off-topic questions are declined politely; "certificate" asks which one.
+- **Progress** shows on one line while an answer is prepared: Thinking, then Searching government documents, then Writing your answer (sample timings 0.9 s, 1.3 s and 1.3 s in `assistant.tsx`). Each step replaces the last: it rises 6 px out of a 4 px blur over 300 ms, the old one leaves upward in 150 ms, and only fades under reduced motion.
 - **Stop** appears in place of Send while an answer streams.
 - **Feedback.** A thumb opens a small thank-you popover with "Share more feedback", which opens a short form.
 - **Your privacy** and **How it works** under the docked box open dialogs.
@@ -216,7 +217,7 @@ Rules the pages rely on:
 
 - Skip link, `lang` on every foreign-language element, one `h1` per page, breadcrumbs as `nav`.
 - 44 px touch targets for controls (footer links are 32 px); visible focus ring on everything (ring colour `--ring`).
-- The progress line ("Searching government documents", "Writing your answer") is a polite live region, so the answer's progress is announced without reading every streamed word.
+- The progress line is one line that steps through "Thinking about your question", "Searching government documents" and "Writing your answer"; a hidden polite live region announces each step once, so progress is heard without reading every streamed word.
 - Dialogs (New chat confirm, feedback form, privacy, how it works, Menu) trap focus and return it.
 - The personal-details underline is backed by a text notice, not colour alone.
 - Not yet checked: a full screen-reader pass (VoiceOver, NVDA, TalkBack) and 200% zoom.
