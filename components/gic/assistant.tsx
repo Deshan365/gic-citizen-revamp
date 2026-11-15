@@ -15,7 +15,7 @@ import { flushSync } from "react-dom"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { createPortal } from "react-dom"
-import { ArrowDownIcon, InfoIcon, LockIcon, SquarePenIcon } from "lucide-react"
+import { ArrowDownIcon, SquarePenIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import {
@@ -31,6 +31,7 @@ import {
 import { takeHandoff } from "@/lib/handoff"
 import { useLang, useT } from "@/components/gic/lang-context"
 import { HEADER_ACTIONS_ID } from "@/components/site/header"
+import { PrivacyLinks } from "@/components/gic/info-dialogs"
 import { AnswerFeedback } from "@/components/gic/feedback"
 import { splitWords, useStream, Words } from "@/components/gic/stream"
 import {
@@ -423,20 +424,6 @@ export function Assistant() {
                         </p>
                       </MessageScrollerItem>
                     ) : null}
-                    <MessageScrollerItem>
-                      <AssistantMessage>
-                        <AnswerText
-                          className="text-[0.9375rem] text-muted-foreground"
-                        >
-                          {t.chat.open1}
-                        </AnswerText>
-                        <AnswerText
-                          className="text-[0.9375rem] text-muted-foreground"
-                        >
-                          {t.chat.open2}
-                        </AnswerText>
-                      </AssistantMessage>
-                    </MessageScrollerItem>
                     {turns.map((turn, i) => (
                       <MessageScrollerItem
                         key={turn.id}
@@ -522,17 +509,10 @@ export function Assistant() {
           </div>
         </div>
         {!hero ? (
-          <p key="privacy" className="privacy-line flex items-center justify-center gap-1.5 pt-1 text-xs text-muted-foreground">
-            <Link href={`/${lang}/about`} className="inline-flex min-h-11 items-center gap-1.5 rounded-sm">
-              <LockIcon className="size-3.5" aria-hidden="true" />
-              <span className="underline decoration-dotted underline-offset-[3px]">{t.chat.yourPrivacy}</span>
-            </Link>
-            <span aria-hidden="true">·</span>
-            <Link href={`/${lang}/about`} className="inline-flex min-h-11 items-center gap-1.5 rounded-sm">
-              <InfoIcon className="size-3.5" aria-hidden="true" />
-              <span className="underline decoration-dotted underline-offset-[3px]">{t.chat.howItWorks}</span>
-            </Link>
-          </p>
+          <PrivacyLinks
+            key="privacy"
+            className="privacy-line flex items-center justify-center gap-1.5 pt-1 text-xs text-muted-foreground"
+          />
         ) : null}
         {hero ? (
           <div

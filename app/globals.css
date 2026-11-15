@@ -275,7 +275,8 @@
 }
 
 /* The privacy line under the docked box steps aside while the citizen types
-   (america.gov: 200 ms out at once, back 240 ms after they leave the box). */
+   (america.gov: 200 ms out at once, back 240 ms after). An empty box keeps it,
+   since the box holds focus for most of a chat. */
 .privacy-line {
   transition:
     opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -283,7 +284,7 @@
     visibility 200ms cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: 240ms;
 }
-.dock:has(textarea:focus) .privacy-line {
+.dock:has(textarea:focus:not(:placeholder-shown)) .privacy-line {
   visibility: hidden;
   opacity: 0;
   translate: 0 6px;

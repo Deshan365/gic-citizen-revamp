@@ -82,6 +82,15 @@ const en = {
     writing: "Writing your answer",
     yourPrivacy: "Your privacy",
     howItWorks: "How it works",
+    privacyBody: [
+      "Don't put your name, NIC number, phone number, passwords or other personal details in a question. The assistant doesn't need them, and the question box warns you when it spots them.",
+      "Answers come from published government information, not from your records.",
+      "In this preview, your questions and feedback stay in this browser and are not sent anywhere.",
+    ],
+    howBody: [
+      "Each answer comes from approved government documents and links to its source. If the answer isn't there, it says so instead of guessing.",
+      "Check fees, dates and opening hours with the department before you go.",
+    ],
     feedback: {
       good: "Good answer",
       bad: "Bad answer",
@@ -231,6 +240,15 @@ const si: Dict = {
     writing: "ඔබේ පිළිතුර ලියමින්",
     yourPrivacy: "ඔබේ රහස්‍යතාව",
     howItWorks: "මෙය ක්‍රියා කරන ආකාරය",
+    privacyBody: [
+      "ඔබේ නම, ජා.හැ.අ. අංකය, දුරකථන අංකය, මුරපද හෝ වෙනත් පුද්ගලික තොරතුරු ප්‍රශ්නයකට ඇතුළත් නොකරන්න. සහායකයාට ඒවා අවශ්‍ය නැති අතර, ඒවා හඳුනාගත් විට ප්‍රශ්න පෙට්ටිය ඔබට අනතුරු අඟවයි.",
+      "පිළිතුරු ලැබෙන්නේ ප්‍රකාශිත රජයේ තොරතුරුවලින් මිස ඔබේ වාර්තාවලින් නොවේ.",
+      "මෙම පෙරදසුනේදී ඔබේ ප්‍රශ්න සහ ප්‍රතිචාර මෙම බ්‍රවුසරයේ පමණක් පවතින අතර කොතැනකටවත් යවනු නොලැබේ.",
+    ],
+    howBody: [
+      "සෑම පිළිතුරක්ම අනුමත රජයේ ලේඛනවලින් ලැබෙන අතර එහි මූලාශ්‍රයට සබැඳියක් ඇත. පිළිතුර එහි නොමැති නම්, අනුමාන කරනවා වෙනුවට එය එසේ පවසයි.",
+      "යාමට පෙර ගාස්තු, දින සහ විවෘත වේලාවන් අදාළ දෙපාර්තමේන්තුවෙන් තහවුරු කරගන්න.",
+    ],
     feedback: {
       good: "හොඳ පිළිතුරක්",
       bad: "නරක පිළිතුරක්",
@@ -377,6 +395,15 @@ const ta: Dict = {
     writing: "உங்கள் பதிலை எழுதுகிறது",
     yourPrivacy: "உங்கள் தனியுரிமை",
     howItWorks: "இது எவ்வாறு செயல்படுகிறது",
+    privacyBody: [
+      "உங்கள் பெயர், தேசிய அடையாள அட்டை எண், தொலைபேசி எண், கடவுச்சொற்கள் அல்லது பிற தனிப்பட்ட விவரங்களைக் கேள்வியில் சேர்க்க வேண்டாம். உதவியாளருக்கு அவை தேவையில்லை; அவற்றைக் கண்டால் கேள்விப் பெட்டி உங்களை எச்சரிக்கும்.",
+      "பதில்கள் வெளியிடப்பட்ட அரசாங்கத் தகவல்களிலிருந்து வருகின்றன, உங்கள் பதிவுகளிலிருந்து அல்ல.",
+      "இந்த முன்னோட்டத்தில், உங்கள் கேள்விகளும் கருத்துகளும் இந்த உலாவியில் மட்டுமே இருக்கும், எங்கும் அனுப்பப்படாது.",
+    ],
+    howBody: [
+      "ஒவ்வொரு பதிலும் அங்கீகரிக்கப்பட்ட அரசாங்க ஆவணங்களிலிருந்து வருகிறது, அதன் மூலத்திற்கான இணைப்புடன். பதில் அங்கு இல்லையென்றால், ஊகிக்காமல் அதையே சொல்லும்.",
+      "செல்வதற்கு முன் கட்டணங்கள், தேதிகள் மற்றும் திறக்கும் நேரங்களைத் துறையிடம் உறுதிப்படுத்துங்கள்.",
+    ],
     feedback: {
       good: "நல்ல பதில்",
       bad: "மோசமான பதில்",

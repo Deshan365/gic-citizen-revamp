@@ -33,7 +33,7 @@ function save(entry: { answer: string; vote: Vote; details?: string }) {
 const THUMB =
   "inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,scale] duration-150 ease-out hover:bg-accent hover:text-foreground active:scale-[0.96] aria-pressed:bg-muted aria-pressed:text-accent-text aria-pressed:hover:bg-accent"
 
-const SURFACE =
+export const SURFACE =
   "border border-border bg-popover text-popover-foreground shadow-[0_10px_40px_rgb(40_28_0/0.08)] dark:border-white/10 dark:bg-neutral-800 dark:shadow-[0_8px_24px_rgb(0_0_0/0.5),0_0_0_1px_rgb(0_0_0/0.4)]"
 
 export function AnswerFeedback({ answerId }: { answerId: string }) {
