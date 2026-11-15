@@ -6,7 +6,7 @@ import { fontClasses } from "@/lib/fonts"
 import { LANGS, isLang } from "@/lib/i18n"
 import { LangProvider } from "@/components/gic/lang-context"
 import { SiteHeader } from "@/components/site/header"
-import { ThemeProvider } from "@/components/theme-provider"
+import { THEME_SCRIPT, ThemeProvider } from "@/components/theme-provider"
 
 export const dynamicParams = false
 
@@ -31,6 +31,10 @@ export default async function LangLayout({
   return (
     /* Ask 9: the page language follows the chosen language. */
     <html lang={lang} suppressHydrationWarning className={fontClasses}>
+      <head>
+        {/* Sets dark before first paint for those who chose it. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-dvh flex-col">
         <ThemeProvider>
           <LangProvider lang={lang}>

@@ -16,7 +16,7 @@ import {
   SunIcon,
   XIcon,
 } from "lucide-react"
-import { useTheme } from "next-themes"
+import { useTheme } from "@/components/theme-provider"
 
 import { cn } from "@/lib/utils"
 import { LANGS, LANG_LABEL, type Lang } from "@/lib/i18n"
