@@ -4,13 +4,13 @@ import { MailIcon, MapPinIcon, PhoneIcon } from "lucide-react"
 import { getDict, type Lang } from "@/lib/i18n"
 
 const LINK =
-  "inline-flex min-h-11 items-center rounded-md underline-offset-4 hover:underline outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
+  "inline-flex min-h-8 items-center rounded-md underline-offset-4 hover:underline outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
 
 export function SiteFooter({ lang }: { lang: Lang }) {
   const t = getDict(lang)
   return (
     <footer data-print="hide" className="mt-auto border-t bg-card text-sm">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
         <div className="flex flex-col gap-1">
           <p className="font-semibold">{t.site.name}</p>
           <p className="text-muted-foreground">{t.site.country}</p>
@@ -19,6 +19,12 @@ export function SiteFooter({ lang }: { lang: Lang }) {
           <h2 className="mb-1 font-semibold">{t.footer.quick}</h2>
           <Link className={LINK} href={`/${lang}`}>
             {t.nav.home}
+          </Link>
+          <Link className={LINK} href={`/${lang}/services`}>
+            {t.browse.nav.services}
+          </Link>
+          <Link className={LINK} href={`/${lang}/documents`}>
+            {t.browse.nav.documents}
           </Link>
           <Link className={LINK} href={`/${lang}/departments`}>
             {t.nav.departments}
