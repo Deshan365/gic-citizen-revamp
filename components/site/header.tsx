@@ -8,7 +8,6 @@ import {
   Building2Icon,
   CompassIcon,
   FileTextIcon,
-  LandmarkIcon,
   MenuIcon,
   MoonIcon,
   SearchIcon,
@@ -70,13 +69,9 @@ export function SiteHeader() {
               FOCUS
             )}
           >
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-              <LandmarkIcon
-                className="size-[1.125rem]"
-                strokeWidth={2}
-                aria-hidden="true"
-              />
-            </span>
+            {/* The national emblem; decorative here, the link carries the name. */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG needs no optimisation */}
+            <img src="/emblem.svg" alt="" width={28} height={40} className="h-10 w-auto shrink-0" />
             <span
               className="truncate text-[0.9375rem] font-medium tracking-tight"
               aria-hidden="true"

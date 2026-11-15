@@ -99,6 +99,7 @@ lib/
   pii.ts                  in-browser personal-details check
   handoff.ts              carries a question from any page into the chat
 scripts/                  screenshot and video harnesses, palette generator
+public/emblem.svg         Sri Lanka's national emblem (Wikimedia Commons, public domain; insignia, official use only)
 cook/, cook-archive/      design iteration notes (brief, rounds, critiques); not used at runtime
 ```
 
@@ -193,8 +194,9 @@ Rules the pages rely on:
 
 ## 8. Header and menu (`components/site/header.tsx`)
 
-- Phone: crest and "GIC", New chat (a plus, on the chat page only) and Menu. Search, the sections and the languages are all inside Menu.
-- Desktop: crest, name and Beta on the left; on browse pages the four sections (Ask, Services, Documents, Departments) sit on the screen's centre line; on the right, Search (browse pages) and Menu, with New chat before them on the chat page.
+- The mark is the national emblem (`public/emblem.svg`), also on the language gate.
+- Phone: emblem and "GIC", New chat (a plus, on the chat page only) and Menu. Search, the sections and the languages are all inside Menu.
+- Desktop: emblem, name and Beta on the left; on browse pages the four sections (Ask, Services, Documents, Departments) sit on the screen's centre line; on the right, Search (browse pages) and Menu, with New chat before them on the chat page.
 - The languages appear only in Menu, on every screen size. This was a deliberate choice to keep the bar quiet; if research shows Sinhala and Tamil readers miss it, put them back in the bar.
 - **Menu** is a card that drops from the bar: a search field and close button, the four places as rows with an icon and a one-line description (the current one has a gold icon), and a settings band with the three languages and a light or dark button. Focus starts on the first row, Escape returns focus to Menu, choosing a link or searching closes it.
 - New chat is rendered by the assistant into a slot in the header (`HEADER_ACTIONS_ID`), so the header itself has no chat logic.

@@ -22,7 +22,7 @@ Open http://localhost:3700 for the language gate, or go straight to `/en`,
   calls the staging API. Service wording is illustrative, not official.
 - Sinhala and Tamil interface strings in `lib/i18n.ts` are drafts and need a
   native-speaker review.
-- The header emblem is a placeholder icon, not the state emblem.
+- The header shows the national emblem (public/emblem.svg, from Wikimedia Commons).
 
 ## Questions that trigger each state
 

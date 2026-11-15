@@ -1,5 +1,4 @@
 import Link from "next/link"
-import { LandmarkIcon } from "lucide-react"
 
 import { LANG_LABEL, getDict, type Lang } from "@/lib/i18n"
 
@@ -14,9 +13,8 @@ const PROMPT: Record<Lang, string> = {
 export default function Gate() {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-8 bg-background px-4 py-12 text-center text-foreground">
-      <span className="flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground">
-        <LandmarkIcon className="size-8" aria-hidden="true" />
-      </span>
+      {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG needs no optimisation */}
+      <img src="/emblem.svg" alt="" width={56} height={80} className="h-20 w-auto" />
       <h1 className="flex flex-col gap-1 text-2xl font-semibold">
         {ORDER.map((lang) => (
           <span key={lang} lang={lang} className={lang === "en" ? undefined : "text-xl"}>
