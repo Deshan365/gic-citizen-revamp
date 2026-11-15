@@ -1,5 +1,7 @@
 # GIC Citizen Portal revamp (prototype)
 
+For the full developer handover (routes, how everything works, what to replace for production, known gaps), read [docs/HANDOVER.md](docs/HANDOVER.md).
+
 A clickable rebuild of the staging citizen site against the 18 asks in the
 GIC Assistant response guideline. Built with Next.js 16 and shadcn/ui AI
 Elements. The palette is monochrome around the brand gold #FFC700 (generated
