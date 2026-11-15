@@ -39,7 +39,7 @@ pnpm-debug.log*
 next-env.d.ts
 
 # cook run media and third-party reference captures stay local
-/cook/refs/
-/cook/stills/
-/cook/compare/
-/cook/video/
+/cook*/**/refs/
+/cook*/**/stills/
+/cook*/**/compare/
+/cook*/**/video/

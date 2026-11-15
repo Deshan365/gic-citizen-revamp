@@ -92,7 +92,7 @@ function ThemeToggle() {
     () => true,
     () => false
   )
-  const dark = !mounted || resolvedTheme === "dark"
+  const dark = mounted && resolvedTheme === "dark"
   return (
     <button
       type="button"
