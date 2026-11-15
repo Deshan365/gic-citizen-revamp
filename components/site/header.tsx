@@ -3,8 +3,15 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Menu } from "@base-ui/react/menu"
-import { CheckIcon, LandmarkIcon, MenuIcon, MoonIcon, SearchIcon } from "lucide-react"
+import { Dialog } from "@base-ui/react/dialog"
+import {
+  LandmarkIcon,
+  MenuIcon,
+  MoonIcon,
+  SearchIcon,
+  SunIcon,
+  XIcon,
+} from "lucide-react"
 import { useTheme } from "next-themes"
 
 import { cn } from "@/lib/utils"
@@ -54,19 +61,38 @@ export function SiteHeader() {
           <Link
             href={`/${lang}`}
             aria-label={`${t.site.name}, ${t.site.country}`}
-            className={cn("flex min-h-11 min-w-11 items-center gap-3 rounded-full", FOCUS)}
+            className={cn(
+              "flex min-h-11 min-w-11 items-center gap-3 rounded-full",
+              FOCUS
+            )}
           >
             <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-              <LandmarkIcon className="size-[1.125rem]" strokeWidth={2} aria-hidden="true" />
+              <LandmarkIcon
+                className="size-[1.125rem]"
+                strokeWidth={2}
+                aria-hidden="true"
+              />
             </span>
-            <span className="truncate text-[0.9375rem] font-medium tracking-tight" aria-hidden="true">
+            <span
+              className="truncate text-[0.9375rem] font-medium tracking-tight"
+              aria-hidden="true"
+            >
               {/* The full name needs room: on browse pages it shares the bar
                   with the sections, so it waits for a wide screen. */}
-              <span className={assistant ? "md:hidden" : "xl:hidden"}>{t.site.short}</span>
-              <span className={assistant ? "hidden md:inline" : "hidden xl:inline"}>{t.site.name}</span>
+              <span className={assistant ? "md:hidden" : "xl:hidden"}>
+                {t.site.short}
+              </span>
+              <span
+                className={assistant ? "hidden md:inline" : "hidden xl:inline"}
+              >
+                {t.site.name}
+              </span>
             </span>
           </Link>
-          <Badge variant="outline" className="hidden shrink-0 font-normal text-muted-foreground sm:inline-flex">
+          <Badge
+            variant="outline"
+            className="hidden shrink-0 font-normal text-muted-foreground sm:inline-flex"
+          >
             {t.site.beta}
           </Badge>
           {assistant ? null : <SectionNav />}
@@ -74,10 +100,13 @@ export function SiteHeader() {
         <div className="relative flex shrink-0 items-center gap-1">
           {/* A page action sits just before the controls but out of their
               flow, so nothing shifts when it comes and goes. */}
-          <div id={HEADER_ACTIONS_ID} className="absolute end-full top-1/2 me-1 flex -translate-y-1/2 items-center" />
+          <div
+            id={HEADER_ACTIONS_ID}
+            className="absolute end-full top-1/2 me-1 flex -translate-y-1/2 items-center"
+          />
           {assistant ? null : <SearchLink />}
           <LanguageLinks />
-          <SiteMenu assistant={assistant} />
+          <SiteMenu />
         </div>
       </div>
     </header>
@@ -137,14 +166,27 @@ function useSections() {
   const t = useT()
   const b = t.browse.nav
   return [
-    { href: `/${lang}`, label: b.ask, match: (p: string) => p === `/${lang}` || p.startsWith(`/${lang}/chat`) },
+    {
+      href: `/${lang}`,
+      label: b.ask,
+      match: (p: string) => p === `/${lang}` || p.startsWith(`/${lang}/chat`),
+    },
     {
       href: `/${lang}/services`,
       label: b.services,
-      match: (p: string) => p.startsWith(`/${lang}/services`) || p.startsWith(`/${lang}/topics`),
+      match: (p: string) =>
+        p.startsWith(`/${lang}/services`) || p.startsWith(`/${lang}/topics`),
     },
-    { href: `/${lang}/documents`, label: b.documents, match: (p: string) => p.startsWith(`/${lang}/documents`) },
-    { href: `/${lang}/departments`, label: b.departments, match: (p: string) => p.startsWith(`/${lang}/departments`) },
+    {
+      href: `/${lang}/documents`,
+      label: b.documents,
+      match: (p: string) => p.startsWith(`/${lang}/documents`),
+    },
+    {
+      href: `/${lang}/departments`,
+      label: b.departments,
+      match: (p: string) => p.startsWith(`/${lang}/departments`),
+    },
   ]
 }
 
@@ -188,22 +230,20 @@ function SearchLink() {
       href={`/${lang}/search`}
       aria-label={t.browse.home.searchLabel}
       aria-current={here ? "page" : undefined}
-      className={cn(ICON_BUTTON, "max-md:hidden aria-[current=page]:bg-muted")}
+      className={cn(ICON_BUTTON, "aria-[current=page]:bg-muted max-md:hidden")}
     >
       <SearchIcon className="size-5" strokeWidth={1.75} aria-hidden="true" />
     </Link>
   )
 }
 
-const ITEM =
-  "flex h-11 items-center justify-between gap-6 rounded-xl px-3 text-[0.9375rem] outline-none data-[highlighted]:bg-accent"
-
 /**
- * The one menu. Everything that is not in the bar lives here: the sections
- * (on phones and on the landing and chat), search, the language on phones,
- * and dark mode.
+ * The one menu, after america.gov's: a floating card from the top corner,
+ * the page blurred behind it, an appearance switch and a close button on
+ * top, the places as large centred links (the current one underlined) and
+ * the languages as a quiet row beneath. Every page shows the same menu.
  */
-function SiteMenu({ assistant }: { assistant: boolean }) {
+function SiteMenu() {
   const lang = useLang()
   const t = useT()
   const pathname = usePathname()
@@ -212,85 +252,146 @@ function SiteMenu({ assistant }: { assistant: boolean }) {
   const b = t.browse.nav
   const { resolvedTheme, setTheme } = useTheme()
   const dark = resolvedTheme === "dark"
+  const [open, setOpen] = React.useState(false)
+  const firstLink = React.useRef<HTMLAnchorElement>(null)
+  /* A route change closes the menu, so a link always lands on a clear page. */
+  const [shown, setShown] = React.useState(pathname)
+  if (shown !== pathname) {
+    setShown(pathname)
+    setOpen(false)
+  }
+  const places = [
+    ...sections,
+    {
+      href: `/${lang}/search`,
+      label: b.search,
+      match: (p: string) => p.startsWith(`/${lang}/search`),
+    },
+  ]
+  const big = cn(
+    "inline-block rounded-lg px-2 text-[1.75rem] leading-[1.35] font-medium tracking-tight decoration-[max(1.5px,0.06em)] underline-offset-[0.18em] transition-colors duration-150 ease-out hover:underline aria-[current=page]:underline",
+    FOCUS
+  )
+  const small = cn(
+    "inline-flex min-h-11 items-center rounded-lg px-2 text-[0.9375rem] text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground",
+    FOCUS
+  )
+  const seg = cn(
+    "inline-flex size-9 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color] duration-150 ease-out hover:text-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_rgb(0_0_0/0.04)] dark:aria-pressed:bg-neutral-700",
+    FOCUS
+  )
+
   return (
-    <Menu.Root>
-      <Menu.Trigger aria-label={b.menu} className={cn(ICON_BUTTON, "data-[popup-open]:bg-accent")}>
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      <Dialog.Trigger
+        aria-label={b.menu}
+        className={cn(ICON_BUTTON, "data-[popup-open]:bg-accent")}
+      >
         <MenuIcon className="size-5" strokeWidth={1.75} aria-hidden="true" />
-      </Menu.Trigger>
-      <Menu.Portal>
-        <Menu.Positioner side="bottom" align="end" sideOffset={8} className="z-50">
-          <Menu.Popup className="max-h-[var(--available-height)] min-w-60 origin-[var(--transform-origin)] overflow-y-auto overscroll-contain rounded-2xl border border-transparent bg-popover p-1.5 text-popover-foreground shadow-[0_8px_24px_rgb(0_0_0/0.12),0_2px_6px_rgb(0_0_0/0.08),0_0_0_1px_rgb(0_0_0/0.06)] outline-none transition-[opacity,scale] duration-150 ease-out data-[ending-style]:scale-[0.96] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.96] data-[starting-style]:opacity-0 motion-reduce:data-[ending-style]:scale-100 motion-reduce:data-[starting-style]:scale-100 dark:shadow-[0_8px_24px_rgb(0_0_0/0.5),0_0_0_1px_rgb(255_255_255/0.08)]">
-            {/* Sections: always here on the landing and chat; on browse pages
-                only until the bar has room for them. */}
-            <Menu.Group className={assistant ? undefined : "lg:hidden"}>
-              {sections.map((s) => {
-                const current = s.match(pathname)
-                return (
-                  <Menu.LinkItem
-                    key={s.href}
-                    aria-current={current ? "page" : undefined}
-                    render={<Link href={s.href} />}
-                    className={ITEM}
-                  >
-                    {s.label}
-                    {current ? <CheckIcon className="size-4" aria-hidden="true" /> : null}
-                  </Menu.LinkItem>
-                )
-              })}
-            </Menu.Group>
-            <Menu.LinkItem
-              render={<Link href={`/${lang}/search`} />}
-              className={cn(ITEM, "justify-start gap-3", assistant ? undefined : "md:hidden")}
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/10 backdrop-blur-md transition-[opacity,backdrop-filter] duration-200 ease-out data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 dark:bg-black/40" />
+        <Dialog.Popup
+          initialFocus={firstLink}
+          className={cn(
+            "fixed inset-x-4 top-4 z-50 flex max-h-[calc(100dvh-2rem)] flex-col overflow-y-auto overscroll-contain rounded-[2rem] border border-transparent bg-popover p-4 text-popover-foreground outline-none sm:start-auto sm:w-[min(27rem,calc(100%-2rem))]",
+            "shadow-[0_24px_64px_rgb(0_0_0/0.16),0_2px_8px_rgb(0_0_0/0.06)] dark:shadow-[0_24px_64px_rgb(0_0_0/0.6),0_0_0_1px_rgb(255_255_255/0.08)]",
+            /* Grows out of the Menu button's corner. */
+            "origin-top-right transition-[opacity,scale] duration-200 ease-[cubic-bezier(0.2,0,0,1)] data-[ending-style]:scale-[0.96] data-[ending-style]:opacity-0 data-[ending-style]:duration-150 data-[starting-style]:scale-[0.96] data-[starting-style]:opacity-0 motion-reduce:data-[ending-style]:scale-100 motion-reduce:data-[starting-style]:scale-100 rtl:origin-top-left"
+          )}
+        >
+          <Dialog.Title className="sr-only">{b.menu}</Dialog.Title>
+          <div className="flex items-center justify-between">
+            <div
+              role="group"
+              aria-label={b.themeLabel}
+              className="flex items-center gap-0.5 rounded-full bg-muted p-1"
             >
-              <SearchIcon className="size-4 text-muted-foreground" aria-hidden="true" />
-              {b.search}
-            </Menu.LinkItem>
-
-            {/* Language: in the bar from md up, here on phones. */}
-            <Menu.Separator className="mx-3 my-1.5 h-px bg-border md:hidden" />
-            <Menu.Group className="md:hidden">
-              <Menu.GroupLabel className="px-3 pt-1 pb-1 text-sm text-muted-foreground">{t.site.language}</Menu.GroupLabel>
-              {LANGS.map((id) => (
-                <Menu.LinkItem
-                  key={id}
-                  lang={id}
-                  hrefLang={id}
-                  aria-current={id === lang ? "true" : undefined}
-                  render={<Link href={pathFor(id)} />}
-                  className={ITEM}
-                >
-                  {LANG_LABEL[id]}
-                  {id === lang ? <CheckIcon className="size-4" aria-hidden="true" /> : null}
-                </Menu.LinkItem>
-              ))}
-            </Menu.Group>
-
-            <Menu.Separator className="mx-3 my-1.5 h-px bg-border" />
-            <Menu.CheckboxItem
-              closeOnClick={false}
-              checked={dark}
-              onCheckedChange={(on) => setTheme(on ? "dark" : "light")}
-              className={ITEM}
-            >
-              <span className="flex items-center gap-3">
-                <MoonIcon className="size-4 text-muted-foreground" aria-hidden="true" />
-                {b.theme}
-              </span>
-              <span
-                aria-hidden="true"
-                className={cn("relative h-6 w-10 shrink-0 rounded-full bg-muted transition-colors duration-150", dark && "bg-primary")}
+              <button
+                type="button"
+                aria-label={b.light}
+                aria-pressed={!dark}
+                onClick={() => setTheme("light")}
+                className={seg}
               >
-                <span
-                  className={cn(
-                    "absolute top-0.5 size-5 rounded-full bg-card shadow-sm transition-[inset-inline-start] duration-150",
-                    dark ? "start-[1.125rem]" : "start-0.5"
-                  )}
+                <SunIcon
+                  className="size-4"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
                 />
-              </span>
-            </Menu.CheckboxItem>
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
-    </Menu.Root>
+              </button>
+              <button
+                type="button"
+                aria-label={b.dark}
+                aria-pressed={dark}
+                onClick={() => setTheme("dark")}
+                className={seg}
+              >
+                <MoonIcon
+                  className="size-4"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
+            <Dialog.Close
+              aria-label={t.chat.feedback.close}
+              className={cn(ICON_BUTTON, "bg-muted hover:bg-accent")}
+            >
+              <XIcon className="size-5" strokeWidth={1.75} aria-hidden="true" />
+            </Dialog.Close>
+          </div>
+
+          <nav aria-label={t.site.mainNav} className="pt-6 pb-4">
+            {/* Sinhala and Tamil need a smaller size and more room between lines. */}
+            <ul
+              className={cn(
+                "flex flex-col items-center text-center",
+                lang !== "en" && "gap-1.5"
+              )}
+            >
+              {places.map((place, i) => (
+                <li key={place.href}>
+                  <Link
+                    ref={i === 0 ? firstLink : undefined}
+                    href={place.href}
+                    aria-current={place.match(pathname) ? "page" : undefined}
+                    className={cn(
+                      big,
+                      lang !== "en" && "text-2xl leading-normal"
+                    )}
+                  >
+                    {place.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav
+            aria-label={t.site.language}
+            className="flex flex-wrap justify-center gap-x-2 pt-2"
+          >
+            {LANGS.map((id) => (
+              <Link
+                key={id}
+                href={pathFor(id)}
+                lang={id}
+                hrefLang={id}
+                aria-current={id === lang ? "true" : undefined}
+                className={small}
+              >
+                {LANG_LABEL[id]}
+              </Link>
+            ))}
+          </nav>
+          <div className="flex justify-center pb-1">
+            <Link href={`/${lang}/about`} className={small}>
+              {t.nav.about}
+            </Link>
+          </div>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
   )
 }

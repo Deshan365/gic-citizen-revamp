@@ -165,6 +165,9 @@ const en = {
     inEnglish: "Shown in English",
     nav: {
       theme: "Dark mode",
+      themeLabel: "Appearance",
+      light: "Light",
+      dark: "Dark",
       search: "Search",
       ask: "Ask",
       services: "Services",
@@ -501,6 +504,9 @@ const si: Dict = {
     inEnglish: "ඉංග්‍රීසියෙන් පෙන්වයි",
     nav: {
       theme: "අඳුරු ප්‍රකාරය",
+      themeLabel: "පෙනුම",
+      light: "ආලෝක",
+      dark: "අඳුරු",
       search: "සොයන්න",
       ask: "අසන්න",
       services: "සේවා",
@@ -835,6 +841,9 @@ const ta: Dict = {
     inEnglish: "ஆங்கிலத்தில் காட்டப்படுகிறது",
     nav: {
       theme: "இருண்ட பயன்முறை",
+      themeLabel: "தோற்றம்",
+      light: "வெளிச்சம்",
+      dark: "இருள்",
       search: "தேடுக",
       ask: "கேளுங்கள்",
       services: "சேவைகள்",
