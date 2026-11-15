@@ -5,10 +5,14 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Dialog } from "@base-ui/react/dialog"
 import {
+  Building2Icon,
+  CompassIcon,
+  FileTextIcon,
   LandmarkIcon,
   MenuIcon,
   MoonIcon,
   SearchIcon,
+  SparklesIcon,
   SunIcon,
   XIcon,
 } from "lucide-react"
@@ -211,10 +215,10 @@ function SearchLink() {
 }
 
 /**
- * The one menu, after america.gov's: a floating card from the top corner,
- * the page blurred behind it, an appearance switch and a close button on
- * top, the places as large centred links (the current one underlined) and
- * the languages as a quiet row beneath. Every page shows the same menu.
+ * The one menu: a card that drops from the bar. Search first, because it is
+ * the main way in; then the places as rows that say what each holds; then a
+ * band with the language and light or dark. Corners are concentric: the card
+ * is 28 px with 8 px of padding, so everything inside it is 20 px.
  */
 function SiteMenu() {
   const lang = useLang()
@@ -233,26 +237,13 @@ function SiteMenu() {
     setShown(pathname)
     setOpen(false)
   }
-  const places = [
-    ...sections,
-    {
-      href: `/${lang}/search`,
-      label: b.search,
-      match: (p: string) => p.startsWith(`/${lang}/search`),
-    },
+  const icons = [SparklesIcon, CompassIcon, FileTextIcon, Building2Icon]
+  const descs = [
+    b.desc.ask,
+    b.desc.services,
+    b.desc.documents,
+    b.desc.departments,
   ]
-  const big = cn(
-    "inline-block rounded-lg px-2 text-[1.75rem] leading-[1.35] font-medium tracking-tight decoration-[max(1.5px,0.06em)] underline-offset-[0.18em] transition-colors duration-150 ease-out hover:underline aria-[current=page]:underline",
-    FOCUS
-  )
-  const small = cn(
-    "inline-flex min-h-11 items-center rounded-lg px-2 text-[0.9375rem] text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground aria-[current=true]:font-medium aria-[current=true]:text-foreground",
-    FOCUS
-  )
-  const seg = cn(
-    "inline-flex size-9 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color] duration-150 ease-out hover:text-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_rgb(0_0_0/0.04)] dark:aria-pressed:bg-neutral-700",
-    FOCUS
-  )
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
@@ -263,105 +254,134 @@ function SiteMenu() {
         <MenuIcon className="size-5" strokeWidth={1.75} aria-hidden="true" />
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/10 backdrop-blur-md transition-[opacity,backdrop-filter] duration-200 ease-out data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 dark:bg-black/40" />
+        <Dialog.Backdrop className="fixed inset-0 z-50 bg-neutral-950/15 transition-opacity duration-200 ease-out data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 dark:bg-black/50" />
         <Dialog.Popup
           initialFocus={firstLink}
           className={cn(
-            "fixed inset-x-4 top-4 z-50 flex max-h-[calc(100dvh-2rem)] flex-col overflow-y-auto overscroll-contain rounded-[2rem] border border-transparent bg-popover p-4 text-popover-foreground outline-none sm:start-auto sm:w-[min(27rem,calc(100%-2rem))]",
-            "shadow-[0_24px_64px_rgb(0_0_0/0.16),0_2px_8px_rgb(0_0_0/0.06)] dark:shadow-[0_24px_64px_rgb(0_0_0/0.6),0_0_0_1px_rgb(255_255_255/0.08)]",
-            /* Grows out of the Menu button's corner. */
-            "origin-top-right transition-[opacity,scale] duration-200 ease-[cubic-bezier(0.2,0,0,1)] data-[ending-style]:scale-[0.96] data-[ending-style]:opacity-0 data-[ending-style]:duration-150 data-[starting-style]:scale-[0.96] data-[starting-style]:opacity-0 motion-reduce:data-[ending-style]:scale-100 motion-reduce:data-[starting-style]:scale-100 rtl:origin-top-left"
+            "fixed inset-x-3 top-3 z-50 flex max-h-[calc(100dvh-1.5rem)] flex-col gap-1 overflow-y-auto overscroll-contain rounded-[1.75rem] border border-transparent bg-popover p-2 text-popover-foreground outline-none sm:start-auto sm:end-3 sm:w-[24rem]",
+            "shadow-[0_16px_48px_rgb(40_28_0/0.14),0_2px_6px_rgb(0_0_0/0.06)] dark:shadow-[0_16px_48px_rgb(0_0_0/0.6),0_0_0_1px_rgb(255_255_255/0.08)]",
+            /* Drops a little from the bar; under reduced motion it only fades. */
+            "origin-top transition-[opacity,translate,scale] duration-200 ease-[cubic-bezier(0.2,0,0,1)] data-[ending-style]:-translate-y-2 data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[ending-style]:duration-150 data-[starting-style]:-translate-y-2 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 motion-reduce:data-[ending-style]:translate-y-0 motion-reduce:data-[ending-style]:scale-100 motion-reduce:data-[starting-style]:translate-y-0 motion-reduce:data-[starting-style]:scale-100"
           )}
         >
           <Dialog.Title className="sr-only">{b.menu}</Dialog.Title>
-          <div className="flex items-center justify-between">
-            <div
-              role="group"
-              aria-label={b.themeLabel}
-              className="flex items-center gap-0.5 rounded-full bg-muted p-1"
+
+          {/* Search, with the way out beside it. */}
+          <div className="flex items-center gap-1.5">
+            <form
+              role="search"
+              action={`/${lang}/search`}
+              className="min-w-0 flex-1"
             >
-              <button
-                type="button"
-                aria-label={b.light}
-                aria-pressed={!dark}
-                onClick={() => setTheme("light")}
-                className={seg}
-              >
-                <SunIcon
-                  className="size-4"
+              <label htmlFor="menu-search" className="sr-only">
+                {t.browse.home.searchLabel}
+              </label>
+              <div className="flex h-12 items-center gap-2.5 rounded-[1.25rem] bg-muted ps-4 pe-2 transition-[box-shadow] duration-150 focus-within:shadow-[0_0_0_1.5px_var(--ring)]">
+                <SearchIcon
+                  className="size-[1.125rem] shrink-0 text-muted-foreground"
                   strokeWidth={1.75}
                   aria-hidden="true"
                 />
-              </button>
-              <button
-                type="button"
-                aria-label={b.dark}
-                aria-pressed={dark}
-                onClick={() => setTheme("dark")}
-                className={seg}
-              >
-                <MoonIcon
-                  className="size-4"
-                  strokeWidth={1.75}
-                  aria-hidden="true"
+                <input
+                  id="menu-search"
+                  name="q"
+                  type="search"
+                  autoComplete="off"
+                  placeholder={b.search}
+                  className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
                 />
-              </button>
-            </div>
+              </div>
+            </form>
             <Dialog.Close
               aria-label={t.chat.feedback.close}
-              className={cn(ICON_BUTTON, "bg-muted hover:bg-accent")}
+              className={ICON_BUTTON}
             >
               <XIcon className="size-5" strokeWidth={1.75} aria-hidden="true" />
             </Dialog.Close>
           </div>
 
-          <nav aria-label={t.site.mainNav} className="pt-6 pb-4">
-            {/* Sinhala and Tamil need a smaller size and more room between lines. */}
-            <ul
-              className={cn(
-                "flex flex-col items-center text-center",
-                lang !== "en" && "gap-1.5"
-              )}
-            >
-              {places.map((place, i) => (
-                <li key={place.href}>
-                  <Link
-                    ref={i === 0 ? firstLink : undefined}
-                    href={place.href}
-                    aria-current={place.match(pathname) ? "page" : undefined}
-                    className={cn(
-                      big,
-                      lang !== "en" && "text-2xl leading-normal"
-                    )}
-                  >
-                    {place.label}
-                  </Link>
-                </li>
-              ))}
+          {/* The places, each saying what it holds. */}
+          <nav aria-label={t.site.mainNav}>
+            <ul className="flex flex-col">
+              {sections.map((s, i) => {
+                const Icon = icons[i]
+                const current = s.match(pathname)
+                return (
+                  <li key={s.href}>
+                    <Link
+                      ref={i === 0 ? firstLink : undefined}
+                      href={s.href}
+                      aria-current={current ? "page" : undefined}
+                      className={cn(
+                        "group flex items-center gap-3 rounded-[1.25rem] p-2.5 transition-colors duration-150 ease-out hover:bg-muted aria-[current=page]:bg-muted",
+                        FOCUS,
+                        "focus-visible:outline-offset-0"
+                      )}
+                    >
+                      <span
+                        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-foreground transition-colors duration-150 group-hover:bg-card group-aria-[current=page]:bg-primary group-aria-[current=page]:text-primary-foreground"
+                        aria-hidden="true"
+                      >
+                        <Icon className="size-[1.125rem]" strokeWidth={1.75} />
+                      </span>
+                      <span className="flex min-w-0 flex-col">
+                        <span className="font-medium">{s.label}</span>
+                        <span className="text-sm text-pretty text-muted-foreground">
+                          {descs[i]}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                )
+              })}
             </ul>
           </nav>
 
-          <nav
-            aria-label={t.site.language}
-            className="flex flex-wrap justify-center gap-x-2 pt-2"
-          >
-            {LANGS.map((id) => (
-              <Link
-                key={id}
-                href={pathFor(id)}
-                lang={id}
-                hrefLang={id}
-                aria-current={id === lang ? "true" : undefined}
-                className={small}
-              >
-                {LANG_LABEL[id]}
-              </Link>
-            ))}
-          </nav>
-          <div className="flex justify-center pb-1">
-            <Link href={`/${lang}/about`} className={small}>
-              {t.nav.about}
-            </Link>
+          {/* Settings: language and light or dark, in one quiet band. */}
+          <div className="mt-1 flex items-center justify-between gap-2 rounded-[1.25rem] bg-muted p-1.5">
+            <nav
+              aria-label={t.site.language}
+              className="flex min-w-0 flex-1 gap-0.5"
+            >
+              {LANGS.map((id) => (
+                <Link
+                  key={id}
+                  href={pathFor(id)}
+                  lang={id}
+                  hrefLang={id}
+                  aria-current={id === lang ? "true" : undefined}
+                  className={cn(
+                    "inline-flex h-10 min-w-0 flex-1 items-center justify-center rounded-[0.875rem] px-2 text-sm text-muted-foreground transition-[background-color,color] duration-150 ease-out hover:text-foreground aria-[current=true]:bg-card aria-[current=true]:font-medium aria-[current=true]:text-foreground aria-[current=true]:shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_rgb(0_0_0/0.04)] dark:aria-[current=true]:bg-neutral-700 dark:aria-[current=true]:shadow-none",
+                    FOCUS
+                  )}
+                >
+                  {LANG_LABEL[id]}
+                </Link>
+              ))}
+            </nav>
+            <button
+              type="button"
+              aria-label={dark ? t.site.toLight : t.site.toDark}
+              onClick={() => setTheme(dark ? "light" : "dark")}
+              className={cn(
+                "inline-flex size-10 shrink-0 items-center justify-center rounded-[0.875rem] text-foreground transition-[background-color,scale] duration-150 ease-out hover:bg-card active:scale-[0.96]",
+                FOCUS
+              )}
+            >
+              {dark ? (
+                <SunIcon
+                  className="size-[1.125rem]"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+              ) : (
+                <MoonIcon
+                  className="size-[1.125rem]"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+              )}
+            </button>
           </div>
         </Dialog.Popup>
       </Dialog.Portal>

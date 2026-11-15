@@ -192,7 +192,7 @@ Rules the pages rely on:
 
 - Phone: crest and "GIC", New chat (on the chat page) and Menu.
 - Desktop: crest, name and Beta; on browse pages the four sections sit on the screen's centre line; Search; Menu.
-- **Menu** is a floating card after america.gov's: a light and dark switch and a close button, the places as large centred links (current one underlined), then the three languages and About. Focus starts on the first link, Escape returns focus to Menu, choosing a link closes it.
+- **Menu** is a card that drops from the bar: a search field and close button, the four places as rows with an icon and a one-line description (the current one has a gold icon), and a settings band with the three languages and a light or dark button. Focus starts on the first row, Escape returns focus to Menu, choosing a link or searching closes it.
 - New chat is rendered by the assistant into a slot in the header (`HEADER_ACTIONS_ID`), so the header itself has no chat logic.
 
 ---

@@ -166,6 +166,12 @@ const en = {
     nav: {
       theme: "Dark mode",
       themeLabel: "Appearance",
+      desc: {
+        ask: "Questions in your own words",
+        services: "Find a service by what you need",
+        documents: "Forms, guides and notices",
+        departments: "Every department, A to Z",
+      },
       light: "Light",
       dark: "Dark",
       search: "Search",
@@ -505,6 +511,12 @@ const si: Dict = {
     nav: {
       theme: "අඳුරු ප්‍රකාරය",
       themeLabel: "පෙනුම",
+      desc: {
+        ask: "ඔබේම වචනවලින් ප්‍රශ්න",
+        services: "ඔබට අවශ්‍ය දේ අනුව සේවාවක් සොයන්න",
+        documents: "පෝරම, මාර්ගෝපදේශ සහ දැන්වීම්",
+        departments: "සියලු දෙපාර්තමේන්තු, අකාරාදී පිළිවෙළට",
+      },
       light: "ආලෝක",
       dark: "අඳුරු",
       search: "සොයන්න",
@@ -842,6 +854,12 @@ const ta: Dict = {
     nav: {
       theme: "இருண்ட பயன்முறை",
       themeLabel: "தோற்றம்",
+      desc: {
+        ask: "உங்கள் சொந்த வார்த்தைகளில் கேள்விகள்",
+        services: "உங்கள் தேவைக்கேற்ப சேவையைக் கண்டறியுங்கள்",
+        documents: "படிவங்கள், வழிகாட்டிகள் மற்றும் அறிவித்தல்கள்",
+        departments: "அனைத்துத் திணைக்களங்களும், அகர வரிசையில்",
+      },
       light: "வெளிச்சம்",
       dark: "இருள்",
       search: "தேடுக",
