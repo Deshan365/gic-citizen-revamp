@@ -2,7 +2,7 @@
 
 This is a working, clickable prototype of the Government Information Center (GIC) citizen portal. It covers the AI assistant (landing and chat) and the browse side (services, documents and departments). It is a front-end prototype: there is no backend, every answer and catalogue entry is sample content, and nothing a citizen types leaves the browser.
 
-Status: up to date with `main` at `d488d6b` (15 Nov 2026), which is what the live prototype runs.
+Status: up to date with `main` at `778e31c` (16 Nov 2026), which is what the live prototype runs.
 
 | | |
 |---|---|
@@ -281,6 +281,10 @@ Rules the pages rely on:
 | `8f2cff3` | This handover document |
 | `4a7ffda` | Menu redesigned with its own look: search first, described rows, a settings band for language and theme |
 | `d488d6b` | Own theme provider in place of next-themes (fixes a React 19 console error in development) |
+| `39e208b` | National emblem in place of the placeholder crest |
+| `1483768` | Answer progress on one line (thinking, searching, writing) |
+| `764b13b` | Thread no longer bounces while an answer streams (`overflow-anchor: none` on the thread) |
+| `778e31c` | One header for chat and browse; language menu and theme button on desktop; full-width bar up to 1440 px; section links no longer shift |
 
 ---
 
