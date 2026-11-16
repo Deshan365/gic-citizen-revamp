@@ -4,10 +4,14 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Dialog } from "@base-ui/react/dialog"
+import { Menu } from "@base-ui/react/menu"
 import {
   Building2Icon,
+  CheckIcon,
+  ChevronDownIcon,
   CompassIcon,
   FileTextIcon,
+  GlobeIcon,
   MenuIcon,
   MoonIcon,
   SearchIcon,
@@ -29,19 +33,19 @@ const FOCUS =
 export const HEADER_ACTIONS_ID = "gic-header-actions"
 
 /**
- * One quiet bar. Left: who this is, and on wide browse pages the sections.
- * Right: the page's own action (New chat), then the few things worth a
- * permanent place, then one Menu that holds everything else. On a phone the
- * bar is only the crest, New chat and Menu. It is its own view-transition
- * layer, so it holds still while the page moves between landing and chat.
+ * One bar for every page, the assistant and the browse side alike. Left: who
+ * this is. Centre: the four sections, on the screen's centre line. Right: the
+ * page's own action (New chat), Search, then the language and light or dark
+ * on a wide screen. Below that width the sections, languages and theme fold
+ * into one Menu; on a phone the bar is only the crest, New chat and Menu.
+ * The bar reaches the window's edges up to 1440 px, then stays centred, so
+ * on a very wide screen the controls never drift to the far corners. It is
+ * its own view-transition layer, so it holds still while the page moves
+ * between landing and chat.
  */
 export function SiteHeader() {
   const lang = useLang()
   const t = useT()
-  const pathname = usePathname()
-  /* The landing and the chat keep their narrow, quiet bar; browse pages get
-     the full width and their sections in view. */
-  const assistant = pathname === `/${lang}` || pathname === `/${lang}/chat`
   return (
     <header
       data-print="hide"
@@ -54,13 +58,12 @@ export function SiteHeader() {
       >
         {t.site.skip}
       </a>
-      <div
-        className={cn(
-          "relative mx-auto flex h-16 items-center justify-between gap-3 px-4",
-          assistant ? "max-w-[50rem]" : "max-w-6xl sm:px-6"
-        )}
-      >
-        <div className="flex min-w-0 items-center gap-2.5">
+      {/* Three columns: the outer two share what is left equally, so the
+          sections sit on the screen's centre line; when one side needs more
+          room (a long name, a long New chat), the sections give way rather
+          than run under it. */}
+      <div className="mx-auto grid h-16 max-w-[90rem] grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-x-4 px-4 sm:px-6 lg:px-8">
+        <div className="col-start-1 flex items-center gap-2.5">
           <Link
             href={`/${lang}`}
             aria-label={`${t.site.name}, ${t.site.country}`}
@@ -76,14 +79,12 @@ export function SiteHeader() {
               className="truncate text-[0.9375rem] font-medium tracking-tight"
               aria-hidden="true"
             >
-              {/* The full name needs room: on browse pages it shares the bar
-                  with the sections, so it waits for a wide screen. */}
-              <span className={assistant ? "md:hidden" : "xl:hidden"}>
+              {/* The full name needs room. It shows whenever the sections
+                  are not beside it, and again once the screen is wide. */}
+              <span className="md:hidden lg:inline xl:hidden">
                 {t.site.short}
               </span>
-              <span
-                className={assistant ? "hidden md:inline" : "hidden xl:inline"}
-              >
+              <span className="hidden md:inline lg:hidden xl:inline">
                 {t.site.name}
               </span>
             </span>
@@ -94,16 +95,15 @@ export function SiteHeader() {
           >
             {t.site.beta}
           </Badge>
-          {assistant ? null : <SectionNav />}
         </div>
-        <div className="relative flex shrink-0 items-center gap-1">
-          {/* A page action sits just before the controls but out of their
-              flow, so nothing shifts when it comes and goes. */}
-          <div
-            id={HEADER_ACTIONS_ID}
-            className="absolute end-full top-1/2 me-1 flex -translate-y-1/2 items-center"
-          />
-          {assistant ? null : <SearchLink />}
+        <SectionNav />
+        <div className="col-start-3 flex items-center justify-self-end gap-1">
+          {/* A page action leads the controls. They are packed to the end,
+              so nothing else moves when it comes and goes. */}
+          <div id={HEADER_ACTIONS_ID} className="flex items-center empty:hidden" />
+          <SearchLink />
+          <LanguageMenu />
+          <ThemeButton />
           <SiteMenu />
         </div>
       </div>
@@ -165,8 +165,7 @@ function SectionNav() {
   return (
     <nav
       aria-label={t.site.mainNav}
-      /* On the centre line of the screen, whatever the brand and actions weigh. */
-      className="absolute start-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 lg:block rtl:translate-x-1/2"
+      className="col-start-2 hidden lg:block"
     >
       <ul className="flex items-center">
         {sections.map((s) => {
@@ -177,11 +176,22 @@ function SectionNav() {
                 href={s.href}
                 aria-current={current ? "page" : undefined}
                 className={cn(
-                  "inline-flex h-11 items-center rounded-full px-2.5 text-sm text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground",
+                  "inline-flex h-11 items-center rounded-full px-2 text-sm text-muted-foreground xl:px-2.5 transition-colors duration-150 ease-out hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground",
                   FOCUS
                 )}
               >
-                {s.label}
+                {/* The current section is medium weight. A hidden medium copy
+                    of every label holds that width all the time, so the row
+                    never shifts when the current section changes. */}
+                <span className="inline-grid justify-items-center">
+                  <span className="col-start-1 row-start-1">{s.label}</span>
+                  <span
+                    aria-hidden="true"
+                    className="invisible col-start-1 row-start-1 font-medium"
+                  >
+                    {s.label}
+                  </span>
+                </span>
               </Link>
             </li>
           )
@@ -206,6 +216,87 @@ function SearchLink() {
     >
       <SearchIcon className="size-5" strokeWidth={1.75} aria-hidden="true" />
     </Link>
+  )
+}
+
+/**
+ * The languages on a wide screen. Each is written in its own script, so a
+ * reader finds theirs whatever language the page is in now. A link per
+ * language, because a language is a different address.
+ */
+function LanguageMenu() {
+  const lang = useLang()
+  const t = useT()
+  const pathFor = usePathFor()
+  return (
+    <Menu.Root modal={false}>
+      <Menu.Trigger
+        aria-label={`${t.site.language}: ${LANG_LABEL[lang]}`}
+        className={cn(
+          "inline-flex h-11 items-center gap-1 rounded-full ps-3 pe-2.5 text-sm xl:gap-1.5 text-foreground transition-[background-color,scale] duration-150 ease-out hover:bg-accent active:scale-[0.96] data-[popup-open]:bg-accent max-lg:hidden",
+          FOCUS
+        )}
+      >
+        <GlobeIcon className="size-[1.125rem]" strokeWidth={1.75} aria-hidden="true" />
+        {/* The name waits for a wide screen, so the sections keep the
+            centre in every language; the globe and the button's name still
+            say what it is. */}
+        <span lang={lang} className="hidden xl:inline">
+          {LANG_LABEL[lang]}
+        </span>
+        <ChevronDownIcon
+          className="size-4 text-muted-foreground transition-transform duration-150 ease-out [[data-popup-open]>&]:rotate-180"
+          strokeWidth={1.75}
+          aria-hidden="true"
+        />
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Positioner side="bottom" align="end" sideOffset={6} className="z-50">
+          {/* Corners are concentric: 20 px outside, 6 px of padding, 14 px rows. */}
+          <Menu.Popup
+            className={cn(
+              "min-w-44 rounded-[1.25rem] border border-transparent bg-popover p-1.5 text-popover-foreground outline-none",
+              "shadow-[0_12px_32px_rgb(40_28_0/0.12),0_2px_6px_rgb(0_0_0/0.06)] dark:shadow-[0_12px_32px_rgb(0_0_0/0.6),0_0_0_1px_rgb(255_255_255/0.08)]",
+              "origin-[var(--transform-origin)] transition-[opacity,scale] duration-150 ease-out data-[ending-style]:scale-[0.96] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.96] data-[starting-style]:opacity-0 motion-reduce:data-[ending-style]:scale-100 motion-reduce:data-[starting-style]:scale-100"
+            )}
+          >
+            {LANGS.map((id) => (
+              <Menu.LinkItem
+                key={id}
+                render={<Link href={pathFor(id)} />}
+                lang={id}
+                hrefLang={id}
+                aria-current={id === lang ? "true" : undefined}
+                className="flex h-10 items-center justify-between gap-6 rounded-[0.875rem] px-3 text-sm outline-none select-none data-[highlighted]:bg-muted aria-[current=true]:font-medium"
+              >
+                {LANG_LABEL[id]}
+                {id === lang ? (
+                  <CheckIcon className="size-4" strokeWidth={2} aria-hidden="true" />
+                ) : null}
+              </Menu.LinkItem>
+            ))}
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
+  )
+}
+
+/** Light or dark, one tap, on a wide screen. Below that it lives in the Menu. */
+function ThemeButton() {
+  const t = useT()
+  const { resolvedTheme, setTheme } = useTheme()
+  const dark = resolvedTheme === "dark"
+  const Icon = dark ? SunIcon : MoonIcon
+  return (
+    <button
+      type="button"
+      aria-label={dark ? t.site.toLight : t.site.toDark}
+      onClick={() => setTheme(dark ? "light" : "dark")}
+      className={cn(ICON_BUTTON, "max-lg:hidden")}
+    >
+      <Icon className="size-5" strokeWidth={1.75} aria-hidden="true" />
+    </button>
   )
 }
 
@@ -244,7 +335,7 @@ function SiteMenu() {
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger
         aria-label={b.menu}
-        className={cn(ICON_BUTTON, "data-[popup-open]:bg-accent")}
+        className={cn(ICON_BUTTON, "data-[popup-open]:bg-accent lg:hidden")}
       >
         <MenuIcon className="size-5" strokeWidth={1.75} aria-hidden="true" />
       </Dialog.Trigger>

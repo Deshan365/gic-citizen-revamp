@@ -225,7 +225,7 @@ export function Results() {
     )
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,48rem)_18rem] lg:gap-16">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,48rem)_18rem] lg:gap-16">
       <div className="flex min-w-0 flex-col gap-6">
         <p role="status" className="text-muted-foreground">
           {b.search.results(hits.length)} {b.search.for}{" "}

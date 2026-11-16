@@ -56,7 +56,7 @@ export default async function Services({ params }: LangParams) {
           <SearchBox lang={lang} className="mt-3" />
         </Head>
 
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-10">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-10">
           <section aria-labelledby="needs" className="flex flex-col gap-4">
             <SectionTitle id="needs">{b.home.needs}</SectionTitle>
             <RowList>

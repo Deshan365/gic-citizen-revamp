@@ -156,7 +156,7 @@ export default async function DocumentPage({ params }: Props) {
           </p>
         </Head>
 
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16">
           <div className="flex min-w-0 flex-col gap-10">
             <section aria-labelledby="summary" className="flex flex-col gap-4">
               <div className="flex flex-wrap items-center gap-3">

@@ -159,7 +159,7 @@ export function Head({
       </nav>
       <h1
         lang={titleLang}
-        className="max-w-3xl text-[2rem] leading-tight font-medium tracking-tight text-balance sm:text-[2.5rem]"
+        className="max-w-3xl text-[2rem] leading-tight font-medium tracking-tight text-balance wrap-break-word sm:text-[2.5rem]"
       >
         {title}
       </h1>

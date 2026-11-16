@@ -153,7 +153,7 @@ export default async function DepartmentPage({ params }: Props) {
           />
         </Head>
 
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-16">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-16">
           <div className="flex min-w-0 flex-col gap-12">
             {services.length ? (
               <section
