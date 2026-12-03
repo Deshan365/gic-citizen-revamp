@@ -13,6 +13,8 @@ On the branch `feature/chat-download`. Commit `64543a3`
 - A good answer asks for a comment.
 - A bad answer asks for a reason, a comment or both. The reasons are: wrong answer, unclear answer, asking for personal details, not what I asked and other.
 - What you typed is kept if you close the pop-up by accident.
+- The reasons are now a simple list, and the form is tidier. Commit `214b081`
+- A line above Submit says that submitting shares the conversation for audit. "Your privacy" says it too. Commit `214b081`
 
 ### Answer buttons
 - Copy is now an icon, like Download. It turns into a tick when you copy.
@@ -32,6 +34,7 @@ On the branch `feature/chat-download`. Commit `64543a3`
 - Dark mode stays on when you change language. Commit `7180fbf`
 
 ### Still to do
+- Nothing is shared in this prototype. The real system must send the conversation for the audit notice to be true.
 - A native speaker needs to check the new Sinhala and Tamil words.
 - Safari, Firefox and screen readers are not tested yet.
 - The PDFs have no accessibility tags yet.
