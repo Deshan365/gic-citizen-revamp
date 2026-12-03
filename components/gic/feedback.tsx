@@ -2,13 +2,13 @@
 
 /**
  * Thumbs up and down under an answer, after america.gov's pattern:
- * a thumb fills when chosen and a small thank-you opens from it; "Share more
- * feedback" opens a short form. Feedback is kept in this browser session
- * only, since the prototype has no server.
+ * a thumb fills when chosen and a small thank-you opens from it. "Share more
+ * feedback" turns that same pop-up into a short form: a comment for a good
+ * answer, a reason and a comment for a bad one. Feedback is kept in this
+ * browser session only, since the prototype has no server.
  */
 
 import * as React from "react"
-import { Dialog } from "@base-ui/react/dialog"
 import { Popover } from "@base-ui/react/popover"
 import { ThumbsDownIcon, ThumbsUpIcon, XIcon } from "lucide-react"
 
@@ -17,9 +17,15 @@ import { useT } from "@/components/gic/lang-context"
 
 type Vote = "up" | "down"
 
+const REASONS = ["wrongAnswer", "unclear", "personal", "notAsked", "other"] as const
+type Reason = (typeof REASONS)[number]
+
+type Draft = { reason: Reason | null; comment: string }
+const EMPTY: Draft = { reason: null, comment: "" }
+
 const STORE = "gic-feedback"
 
-function save(entry: { answer: string; vote: Vote; details?: string }) {
+function save(entry: { answer: string; vote: Vote; reason?: Reason; comment?: string }) {
   try {
     const list = JSON.parse(sessionStorage.getItem(STORE) ?? "[]")
     list.push({ ...entry, at: new Date().toISOString() })
@@ -29,9 +35,13 @@ function save(entry: { answer: string; vote: Vote; details?: string }) {
   }
 }
 
-/* A quiet 44 px circle around a 16 px icon; it fills once chosen. */
+/* A quiet 44 px circle around a 16 px icon. Once chosen, the icon fills and
+   its cuff line is cut out in the circle's own colour. */
 const THUMB =
-  "inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,scale] duration-150 ease-out hover:bg-accent hover:text-foreground active:scale-[0.96] aria-pressed:bg-muted aria-pressed:text-accent-text aria-pressed:hover:bg-accent"
+  "group/thumb inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,scale] duration-150 ease-out hover:bg-accent hover:text-foreground active:scale-[0.96] aria-pressed:bg-muted aria-pressed:text-accent-text aria-pressed:hover:bg-accent"
+
+const THUMB_ICON =
+  "size-4 group-aria-pressed/thumb:fill-current group-aria-pressed/thumb:[&>path:last-of-type]:stroke-muted group-aria-pressed/thumb:group-hover/thumb:[&>path:last-of-type]:stroke-accent"
 
 export const SURFACE =
   "border border-border bg-popover text-popover-foreground shadow-[0_10px_40px_rgb(40_28_0/0.08)] dark:border-white/10 dark:bg-neutral-800 dark:shadow-[0_8px_24px_rgb(0_0_0/0.5),0_0_0_1px_rgb(0_0_0/0.4)]"
@@ -39,184 +49,223 @@ export const SURFACE =
 export function AnswerFeedback({ answerId }: { answerId: string }) {
   const t = useT()
   const [vote, setVote] = React.useState<Vote | null>(null)
-  const [thanks, setThanks] = React.useState<Vote | null>(null)
-  const [form, setForm] = React.useState<Vote | null>(null)
+  const [open, setOpen] = React.useState<Vote | null>(null)
+  /* Kept here, so a comment survives the pop-up being dismissed by accident. */
+  const [drafts, setDrafts] = React.useState<Record<Vote, Draft>>({ up: EMPTY, down: EMPTY })
 
-  function choose(next: Vote) {
+  /* The side is picked once, by room, and kept: the pop-up grows when it turns
+     into the form, and must not jump to another side when it does. */
+  const [side, setSide] = React.useState<"top" | "bottom">("top")
+
+  function choose(next: Vote, thumb: HTMLElement) {
     if (vote === next) {
       setVote(null)
-      setThanks(null)
+      setOpen(null)
       return
     }
+    const box = thumb.getBoundingClientRect()
+    setSide(box.top >= window.innerHeight - box.bottom ? "top" : "bottom")
     setVote(next)
     save({ answer: answerId, vote: next })
-    setThanks(next)
+    setOpen(next)
   }
 
   return (
-    <div role="group" aria-label={t.chat.feedback.helps} className="flex items-center">
+    <div role="group" aria-label={t.chat.feedback.helps} className="flex items-center gap-1">
       {(["up", "down"] as const).map((kind) => (
         <Popover.Root
           key={kind}
-          open={thanks === kind}
-          onOpenChange={(open) => {
-            if (!open) setThanks(null)
+          open={open === kind}
+          onOpenChange={(next) => {
+            if (!next) setOpen(null)
           }}
         >
           <Popover.Trigger
             aria-label={kind === "up" ? t.chat.feedback.good : t.chat.feedback.bad}
             aria-pressed={vote === kind}
-            onClick={() => choose(kind)}
+            onClick={(e) => choose(kind, e.currentTarget)}
             className={THUMB}
           >
             {kind === "up" ? (
-              <ThumbsUpIcon className="size-4" aria-hidden="true" />
+              <ThumbsUpIcon className={THUMB_ICON} aria-hidden="true" />
             ) : (
-              <ThumbsDownIcon className="size-4" aria-hidden="true" />
+              <ThumbsDownIcon className={THUMB_ICON} aria-hidden="true" />
             )}
           </Popover.Trigger>
           <Popover.Portal>
-            <Popover.Positioner side="top" align="start" sideOffset={10} className="z-50">
+            <Popover.Positioner
+              side={side}
+              collisionAvoidance={{ side: "shift", align: "shift", fallbackAxisSide: "none" }}
+              align="start"
+              sideOffset={10}
+              collisionPadding={16}
+              className="z-50"
+            >
               <Popover.Popup
                 className={cn(
                   SURFACE,
-                  "flex w-[20rem] max-w-[calc(100vw-2rem)] origin-[var(--transform-origin)] flex-col gap-3 rounded-[2rem] p-4 outline-none",
+                  "max-h-[var(--available-height)] w-[22rem] max-w-[calc(100vw-2rem)] origin-[var(--transform-origin)] overflow-y-auto overscroll-contain rounded-[2rem] p-4 outline-none",
                   /* Opens from the thumb: from 80% and faint, 180 ms. */
                   "transition-[opacity,scale] duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)] data-[ending-style]:scale-[0.96] data-[ending-style]:opacity-0 data-[ending-style]:duration-150 data-[starting-style]:scale-[0.8] data-[starting-style]:opacity-[0.35] motion-reduce:data-[ending-style]:scale-100 motion-reduce:data-[starting-style]:scale-100"
                 )}
               >
-                <div className="flex items-start justify-between gap-3 ps-1">
-                  <div className="flex flex-col gap-0.5 pt-1.5">
-                    <Popover.Title className="text-[0.9375rem] font-medium">
-                      {t.chat.feedback.thanks}
-                    </Popover.Title>
-                    <Popover.Description className="text-sm text-muted-foreground">
-                      {t.chat.feedback.helps}
-                    </Popover.Description>
-                  </div>
-                  <Popover.Close
-                    aria-label={t.chat.feedback.close}
-                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                  >
-                    <XIcon className="size-4" aria-hidden="true" />
-                  </Popover.Close>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setThanks(null)
-                    setForm(kind)
+                <FeedbackPanel
+                  kind={kind}
+                  draft={drafts[kind]}
+                  onDraft={(draft) => setDrafts((all) => ({ ...all, [kind]: draft }))}
+                  onSend={(draft) => {
+                    save({
+                      answer: answerId,
+                      vote: kind,
+                      reason: draft.reason ?? undefined,
+                      comment: draft.comment.trim() || undefined,
+                    })
+                    setDrafts((all) => ({ ...all, [kind]: EMPTY }))
                   }}
-                  className="inline-flex min-h-11 w-fit items-center rounded-full bg-muted px-4 text-sm font-medium transition-[background-color,scale] duration-150 ease-out hover:bg-accent active:scale-[0.96] dark:bg-white/10 dark:hover:bg-white/15"
-                >
-                  {t.chat.feedback.more}
-                </button>
+                  onClose={() => setOpen(null)}
+                />
               </Popover.Popup>
             </Popover.Positioner>
           </Popover.Portal>
         </Popover.Root>
       ))}
-      <FeedbackForm
-        kind={form}
-        onClose={() => setForm(null)}
-        onSend={(details) => save({ answer: answerId, vote: form ?? "up", details })}
-      />
     </div>
   )
 }
 
-function FeedbackForm({
+/** The pop-up's inside: the thank-you, then the form, then the confirmation. */
+function FeedbackPanel({
   kind,
-  onClose,
+  draft,
+  onDraft,
   onSend,
+  onClose,
 }: {
-  kind: Vote | null
+  kind: Vote
+  draft: Draft
+  onDraft: (draft: Draft) => void
+  onSend: (draft: Draft) => void
   onClose: () => void
-  onSend: (details: string) => void
 }) {
   const t = useT()
-  const fieldId = React.useId()
-  const [details, setDetails] = React.useState("")
-  const [state, setState] = React.useState<"idle" | "sending" | "sent">("idle")
-  /* The title stays put while the dialog closes. */
-  const [shown, setShown] = React.useState<Vote>("up")
-  if (kind && kind !== shown) setShown(kind)
+  const f = t.chat.feedback
+  const id = React.useId()
+  const [step, setStep] = React.useState<"thanks" | "form" | "sending" | "sent">("thanks")
+  const formRef = React.useRef<HTMLFormElement>(null)
+  const closeRef = React.useRef<HTMLButtonElement>(null)
+  const ready = draft.reason !== null || draft.comment.trim() !== ""
+  const asking = step === "form" || step === "sending"
 
-  function reset() {
-    setDetails("")
-    setState("idle")
-  }
+  /* The control just used has gone, so focus moves on with the content. */
+  React.useEffect(() => {
+    if (step === "form")
+      formRef.current?.querySelector<HTMLElement>("input, textarea")?.focus({ preventScroll: true })
+    if (step === "sent") closeRef.current?.focus({ preventScroll: true })
+  }, [step])
+
+  /* The draft was saved on Submit; these only pace what is shown. */
+  React.useEffect(() => {
+    if (step === "sending") {
+      const timer = window.setTimeout(() => setStep("sent"), 700)
+      return () => window.clearTimeout(timer)
+    }
+    if (step === "sent") {
+      const timer = window.setTimeout(onClose, 1800)
+      return () => window.clearTimeout(timer)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- onClose is new each render and must not restart the timer
+  }, [step])
 
   return (
-    <Dialog.Root
-      open={kind !== null}
-      onOpenChange={(open) => {
-        if (!open) onClose()
-      }}
-      onOpenChangeComplete={(open) => {
-        if (!open) reset()
-      }}
-    >
-      <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/25 backdrop-blur-[4px] dark:bg-black/50 transition-opacity duration-200 ease-out data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
-        <Dialog.Popup
-          className={cn(
-            SURFACE,
-            "fixed inset-x-0 top-1/2 z-50 mx-auto flex w-[27rem] max-w-[calc(100vw-2rem)] -translate-y-1/2 flex-col gap-4 rounded-[2.5rem] p-6 outline-none",
-            "transition-[opacity,scale] duration-200 ease-out data-[ending-style]:scale-[0.96] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.97] data-[starting-style]:opacity-0 motion-reduce:data-[ending-style]:scale-100 motion-reduce:data-[starting-style]:scale-100"
-          )}
+    <>
+      <div className="flex items-start justify-between gap-3 ps-1">
+        <div className="flex flex-col gap-0.5 pt-2.5">
+          <Popover.Title id={`${id}-title`} className="text-[0.9375rem] font-medium">
+            {asking ? (kind === "up" ? f.helpful : f.wrong) : step === "sent" ? f.sent : f.thanks}
+          </Popover.Title>
+          {step === "thanks" ? (
+            <Popover.Description className="text-sm text-muted-foreground">{f.helps}</Popover.Description>
+          ) : null}
+        </div>
+        <Popover.Close
+          ref={closeRef}
+          aria-label={f.close}
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         >
-          <div className="relative flex min-h-11 items-center justify-center px-12">
-            <Dialog.Title className="text-center text-[0.9375rem] font-medium">
-              {shown === "up" ? t.chat.feedback.helpful : t.chat.feedback.wrong}
-            </Dialog.Title>
-            <Dialog.Close
-              aria-label={t.chat.feedback.close}
-              className="absolute end-0 inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-            >
-              <XIcon className="size-4" aria-hidden="true" />
-            </Dialog.Close>
+          <XIcon className="size-4" aria-hidden="true" />
+        </Popover.Close>
+      </div>
+
+      <p role="status" className="sr-only">
+        {step === "sending" ? f.sending : step === "sent" ? f.sent : ""}
+      </p>
+
+      {step === "thanks" ? (
+        <button
+          type="button"
+          onClick={() => setStep("form")}
+          className="mt-3 inline-flex min-h-11 w-fit items-center rounded-full bg-muted px-4 text-sm font-medium transition-[background-color,scale] duration-150 ease-out hover:bg-accent active:scale-[0.96] dark:bg-white/10 dark:hover:bg-white/15"
+        >
+          {f.more}
+        </button>
+      ) : null}
+
+      {asking ? (
+        <form
+          ref={formRef}
+          className="mt-3 flex flex-col gap-4 transition-opacity duration-200 ease-out starting:opacity-0"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (!ready || step !== "form") return
+            setStep("sending")
+            onSend(draft)
+          }}
+        >
+          {kind === "down" ? (
+            <fieldset aria-labelledby={`${id}-title`} className="flex min-w-0 flex-wrap gap-2">
+              {REASONS.map((reason) => (
+                <label
+                  key={reason}
+                  className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[1.375rem] border border-input py-2 ps-3 pe-4 text-sm transition-[background-color,border-color] duration-150 ease-out hover:bg-accent has-checked:border-foreground has-checked:bg-muted has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring dark:has-checked:bg-white/10"
+                >
+                  <input
+                    type="radio"
+                    name={`${id}-reason`}
+                    value={reason}
+                    checked={draft.reason === reason}
+                    onChange={() => onDraft({ ...draft, reason })}
+                    className="peer sr-only"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="size-4 shrink-0 rounded-full border border-muted-foreground peer-checked:border-[5px] peer-checked:border-foreground"
+                  />
+                  {f.reasons[reason]}
+                </label>
+              ))}
+            </fieldset>
+          ) : null}
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor={`${id}-comment`} className="ps-1 text-sm text-muted-foreground">
+              {f.comment}
+            </label>
+            <textarea
+              id={`${id}-comment`}
+              value={draft.comment}
+              onChange={(e) => onDraft({ ...draft, comment: e.target.value })}
+              maxLength={1000}
+              className="h-24 resize-none rounded-2xl border border-input bg-card px-4 py-3 text-base outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring"
+            />
           </div>
-          {state === "sent" ? (
-            <p role="status" className="py-6 text-center text-[0.9375rem]">
-              {t.chat.feedback.sent}
-            </p>
-          ) : (
-            <form
-              className="flex flex-col gap-3"
-              onSubmit={(e) => {
-                e.preventDefault()
-                if (!details.trim() || state !== "idle") return
-                setState("sending")
-                window.setTimeout(() => {
-                  onSend(details.trim())
-                  setState("sent")
-                  window.setTimeout(onClose, 1400)
-                }, 700)
-              }}
-            >
-              <label htmlFor={fieldId} className="sr-only">
-                {t.chat.feedback.details}
-              </label>
-              <textarea
-                id={fieldId}
-                value={details}
-                onChange={(e) => setDetails(e.target.value)}
-                placeholder={t.chat.feedback.details}
-                maxLength={1000}
-                className="h-32 resize-none rounded-2xl border border-input bg-card px-4 py-3 text-base outline-none placeholder:text-muted-foreground"
-              />
-              <button
-                type="submit"
-                aria-disabled={!details.trim() || state !== "idle"}
-                className="inline-flex h-14 w-full items-center justify-center rounded-full bg-primary text-[0.9375rem] font-medium text-primary-foreground transition-[background-color,color,scale] duration-150 ease-out active:scale-[0.98] aria-disabled:cursor-not-allowed aria-disabled:bg-muted aria-disabled:text-muted-foreground aria-disabled:active:scale-100"
-              >
-                {state === "sending" ? t.chat.feedback.sending : t.chat.feedback.submit}
-              </button>
-            </form>
-          )}
-        </Dialog.Popup>
-      </Dialog.Portal>
-    </Dialog.Root>
+          <button
+            type="submit"
+            aria-disabled={!ready || step !== "form"}
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-primary px-4 text-[0.9375rem] font-medium text-primary-foreground transition-[background-color,color,scale] duration-150 ease-out active:scale-[0.96] aria-disabled:cursor-not-allowed aria-disabled:bg-muted aria-disabled:text-muted-foreground aria-disabled:active:scale-100 dark:aria-disabled:bg-white/10 dark:aria-disabled:text-neutral-300"
+          >
+            {step === "sending" ? f.sending : f.submit}
+          </button>
+        </form>
+      ) : null}
+    </>
   )
 }

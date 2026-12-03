@@ -6,7 +6,8 @@
  * Trace), plus the Questionnaire component.
  * Standing departures from the patterns, for citizens:
  *   1. Every control is at least 44 px tall (ask 11).
- *   2. Message actions keep a visible text label.
+ *   2. Message actions are icons, each with its name for screen readers and
+ *      on hover.
  *   3. One titled source link stays visible. Only the excerpt collapses.
  */
 
@@ -16,10 +17,10 @@ import {
   ArrowUpRightIcon,
   CheckIcon,
   CopyIcon,
+  DownloadIcon,
   FileTextIcon,
   PenLineIcon,
   PhoneIcon,
-  PrinterIcon,
   SearchIcon,
   SparklesIcon,
   TriangleAlertIcon,
@@ -336,10 +337,36 @@ export function HelpLine() {
   )
 }
 
-/** Message actions, ask 16. Labels stay visible on purpose. */
-export function AnswerActions({ getText }: { getText: () => string }) {
+/** Makes a file, and says so when it cannot. */
+export function useDownload(make: () => Promise<void>) {
+  const [state, setState] = React.useState<"idle" | "working" | "failed">("idle")
+  const run = React.useCallback(async () => {
+    setState("working")
+    try {
+      await make()
+      setState("idle")
+    } catch {
+      setState("failed")
+    }
+  }, [make])
+  return { state, run }
+}
+
+/* The icon that is not showing: copy and its tick cross-fade in place. */
+const SWAPPED_OUT = "scale-25 opacity-0 blur-[4px] motion-reduce:scale-100 motion-reduce:blur-none"
+
+/** Message actions, ask 16. Copy and Download are icons, named for tooltips
+    and screen readers; Copy turns into a tick and says so. */
+export function AnswerActions({
+  getText,
+  onDownload,
+}: {
+  getText: () => string
+  onDownload: () => Promise<void>
+}) {
   const t = useT()
   const [copied, setCopied] = React.useState(false)
+  const { state, run } = useDownload(onDownload)
   async function copy() {
     try {
       await navigator.clipboard.writeText(getText())
@@ -351,14 +378,36 @@ export function AnswerActions({ getText }: { getText: () => string }) {
   }
   return (
     <>
-      <Button variant="ghost" size="sm" className={TOUCH} onClick={copy}>
-        {copied ? <CheckIcon data-icon="inline-start" /> : <CopyIcon data-icon="inline-start" />}
-        <span aria-live="polite">{copied ? t.chat.copied : t.chat.copy}</span>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="size-11 rounded-full bg-clip-border text-muted-foreground hover:bg-accent dark:hover:bg-accent"
+        aria-label={t.chat.copy}
+        title={t.chat.copy}
+        onClick={copy}
+      >
+        <span className="relative size-4 [&>svg]:absolute [&>svg]:inset-0 [&>svg]:transition-[opacity,scale,filter] [&>svg]:duration-300 [&>svg]:ease-[cubic-bezier(0.2,0,0,1)]">
+          <CopyIcon className={copied ? SWAPPED_OUT : undefined} />
+          <CheckIcon className={copied ? undefined : SWAPPED_OUT} />
+        </span>
       </Button>
-      <Button variant="ghost" size="sm" className={TOUCH} onClick={() => window.print()}>
-        <PrinterIcon data-icon="inline-start" />
-        {t.chat.print}
+      <span role="status" className="sr-only">
+        {copied ? t.chat.copied : ""}
+      </span>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="size-11 rounded-full bg-clip-border text-muted-foreground hover:bg-accent dark:hover:bg-accent"
+        aria-label={t.chat.download}
+        title={t.chat.download}
+        disabled={state === "working"}
+        onClick={run}
+      >
+        <DownloadIcon />
       </Button>
+      <span role="status" className="text-sm text-muted-foreground">
+        {state === "failed" ? t.chat.downloadFailed : ""}
+      </span>
     </>
   )
 }

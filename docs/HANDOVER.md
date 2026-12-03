@@ -96,6 +96,8 @@ lib/
   assistant.ts            the mock assistant: reply(text, lang, context, intent)
   content.ts              sample answers the mock assistant uses
   catalog.ts              sample catalogue for the browse side, plus search
+  chat-export.ts          what goes into a downloaded answer or chat
+  chat-pdf.ts             makes the PDF in the browser
   pii.ts                  in-browser personal-details check
   handoff.ts              carries a question from any page into the chat
 scripts/                  screenshot and video harnesses, palette generator
@@ -123,10 +125,11 @@ cook/, cook-archive/      design iteration notes (brief, rounds, critiques); not
 - **Landing to chat.** Sending the first question runs a View Transition: the landing fades and settles back (260 ms), the chat fades in 140 ms later, and the question box travels to the bottom dock over 480 ms. The motion follows america.gov's assistant. The question rises in from a soft blur; the answer streams in word by word.
 - **One surface.** `app/[lang]/(assistant)/layout.tsx` renders `<Assistant />` once for both `/[lang]` and `/[lang]/chat`, so the box is the same element in both places. The pages themselves render nothing.
 - **New chat** (the plus in the header) asks for confirmation if there is a conversation, then returns to the landing with the box travelling back up. Browser Back and Forward run the same transitions.
-- **Answers** show: the answer, key facts, steps, the source document with a link, follow-up questions, thumbs up and down, Copy and Print. "I couldn't find that" answers say so plainly and offer rephrasings; off-topic questions are declined politely; "certificate" asks which one.
+- **Answers** show: the answer, key facts, steps, the source document with a link, follow-up questions, thumbs up and down, Copy and Download (all icons, no labels). "I couldn't find that" answers say so plainly and offer rephrasings; off-topic questions are declined politely; "certificate" asks which one.
 - **Progress** shows on one line while an answer is prepared: Thinking, then Searching government documents, then Writing your answer (sample timings 0.9 s, 1.3 s and 1.3 s in `assistant.tsx`). Each step replaces the last: it rises 6 px out of a 4 px blur over 300 ms, the old one leaves upward in 150 ms, and only fades under reduced motion.
 - **Stop** appears in place of Send while an answer streams.
-- **Feedback.** A thumb opens a small thank-you popover with "Share more feedback", which opens a short form.
+- **Download and Export chat.** Download saves one question and its answer as a PDF; Export chat (the file icon beside New chat) saves the whole conversation. Both are made in the browser by `lib/chat-pdf.ts` and nothing is sent anywhere. Pages are drawn as images, so Sinhala and Tamil keep their shapes, with the same words as an invisible layer for search, copy and reading aloud. The file has no accessibility tags yet, and source links work only once sources have real web addresses.
+- **Feedback.** A thumb fills and opens a small thank-you pop-up. "Share more feedback" turns that same pop-up into a form: a comment for a good answer, a reason (wrong answer, unclear answer, asking for personal details, not what I asked or other) and a comment for a bad one. Either a reason or a comment is enough to submit. A draft survives closing the pop-up. Feedback stays in this browser session only.
 - **Your privacy** and **How it works** under the docked box open dialogs.
 - The conversation survives a reload in the same tab (sessionStorage), and closing the tab with a conversation open asks first.
 

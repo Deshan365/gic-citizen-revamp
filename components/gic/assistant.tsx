@@ -15,7 +15,7 @@ import { flushSync } from "react-dom"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { createPortal } from "react-dom"
-import { ArrowDownIcon, PlusIcon } from "lucide-react"
+import { ArrowDownIcon, FileDownIcon, PlusIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import {
@@ -28,7 +28,9 @@ import {
   type Intent,
   type Reply,
 } from "@/lib/assistant"
+import { chatDocument, fileName, type Exchange } from "@/lib/chat-export"
 import { takeHandoff } from "@/lib/handoff"
+import type { Lang } from "@/lib/i18n"
 import { useLang, useT } from "@/components/gic/lang-context"
 import { HEADER_ACTIONS_ID } from "@/components/site/header"
 import { PrivacyLinks } from "@/components/gic/info-dialogs"
@@ -46,6 +48,7 @@ import {
   SourceLink,
   Suggestions,
   TOUCH,
+  useDownload,
   Waiting,
   type Phase,
 } from "@/components/gic/chat"
@@ -110,6 +113,18 @@ function transition(update: () => void): ViewTransition | undefined {
     ;(window as unknown as { __vt?: ViewTransition }).__vt = vt
   }
   return vt
+}
+
+/** The citizen's question that the reply at this place answers. */
+function questionBefore(turns: Turn[], index: number) {
+  const before = turns[index - 1]
+  return before?.role === "citizen" ? before.text : undefined
+}
+
+/* The PDF code loads only when a citizen asks for a file. */
+async function saveExchanges(exchanges: Exchange[], lang: Lang, kind: "answer" | "chat") {
+  const { makePdf, saveFile } = await import("@/lib/chat-pdf")
+  saveFile(await makePdf(chatDocument(exchanges, lang)), fileName(kind))
 }
 
 export function Assistant() {
@@ -343,6 +358,21 @@ export function Assistant() {
     () => null
   )
   const newChatSlot = hero ? null : headerSlot
+  const exportChat = React.useCallback(
+    () =>
+      saveExchanges(
+        turns.flatMap((turn, i) =>
+          turn.role === "assistant"
+            ? [{ question: questionBefore(turns, i), reply: turn.reply, stopped: turn.stopped }]
+            : []
+        ),
+        lang,
+        "chat"
+      ),
+    [turns, lang]
+  )
+  const exporting = useDownload(exportChat)
+  const canExport = turns.some((turn) => turn.role === "assistant")
   /* Only the newest question is a scroll anchor. Older anchors would pull
      the thread back to them when the waiting line is swapped for the answer. */
   /* The first question in a thread is not anchored: the view simply follows
@@ -399,9 +429,28 @@ export function Assistant() {
           <h1 className="sr-only">{t.chat.title}</h1>
           {newChatSlot
             ? createPortal(
+                <>
+                {canExport ? (
+                  <Button
+                    variant="ghost"
+                    aria-label={t.chat.exportChat}
+                    title={t.chat.exportChat}
+                    disabled={answering || exporting.state === "working"}
+                    className={`${TOUCH} min-w-11 shrink-0 rounded-full px-3 text-[0.9375rem] font-medium`}
+                    onClick={exporting.run}
+                  >
+                    <FileDownIcon data-icon="inline-start" className="size-5" strokeWidth={1.75} />
+                    {/* Tamil labels are the longest. Beside the sections this one
+                        never fits, so there it stays an icon. */}
+                    <span className={cn("hidden", lang !== "ta" && "2xl:inline")}>
+                      {t.chat.exportChat}
+                    </span>
+                  </Button>
+                ) : null}
                 <Button
                   variant="ghost"
                   aria-label={t.chat.newChat}
+                  title={t.chat.newChat}
                   style={{ viewTransitionName: "gic-newchat" }}
                   className={`${TOUCH} min-w-11 shrink-0 rounded-full px-3 text-[0.9375rem] font-medium`}
                   onClick={() => {
@@ -411,12 +460,19 @@ export function Assistant() {
                   }}
                 >
                   <PlusIcon data-icon="inline-start" className="size-5" strokeWidth={1.75} />
-                  <span className="hidden sm:inline">{t.chat.newChat}</span>
-                </Button>,
+                  {/* In Tamil the label waits for room beside the sections. */}
+                  <span className={cn("hidden sm:inline", lang === "ta" && "lg:max-[87rem]:hidden")}>
+                    {t.chat.newChat}
+                  </span>
+                </Button>
+                </>,
                 newChatSlot
               )
             : null}
 
+          <p role="status" className="px-4 text-center text-sm text-muted-foreground">
+            {exporting.state === "failed" ? t.chat.downloadFailed : ""}
+          </p>
           <div className="min-h-0 flex-1">
             <MessageScrollerProvider autoScroll>
               <MessageScroller>
@@ -442,8 +498,14 @@ export function Assistant() {
                         messageId={turn.id}
                         scrollAnchor={turn.id === anchorId}
                         style={arriving ? ({ "--message-delay": "140ms" } as React.CSSProperties) : undefined}
-                        /* Questions rise in; answers arrive by streaming. */
-                        className={cn(turn.live && turn.role === "citizen" && "message-in")}
+                        /* Each item clips to its own box (content-visibility), so the
+                           box reaches into the column's padding: room for the
+                           feedback buttons' circles and focus rings.
+                           Questions rise in; answers arrive by streaming. */
+                        className={cn(
+                          "-mx-4 -mb-1.5 px-4 pb-1.5",
+                          turn.live && turn.role === "citizen" && "message-in"
+                        )}
                       >
                         {turn.role === "citizen" ? (
                           <CitizenMessage>
@@ -452,6 +514,7 @@ export function Assistant() {
                         ) : (
                           <ReplyView
                             id={turn.id}
+                            question={questionBefore(turns, i)}
                             live={!!turn.live}
                             stopped={!!turn.stopped}
                             onStreamEnd={finishStream}
@@ -581,6 +644,7 @@ function FollowUps({ items, label, onPick }: { items: Chip[]; label: string; onP
 
 function ReplyView({
   id,
+  question,
   reply,
   live,
   stopped,
@@ -589,6 +653,8 @@ function ReplyView({
   onPick,
 }: {
   id: string
+  /** What the citizen asked, for the downloaded file. */
+  question?: string
   reply: Reply
   /** Added during this visit, so it streams in. */
   live: boolean
@@ -600,6 +666,11 @@ function ReplyView({
 }) {
   const lang = useLang()
   const t = useT()
+
+  const download = React.useCallback(
+    () => saveExchanges([{ question, reply, stopped }], lang, "answer"),
+    [question, reply, stopped, lang]
+  )
 
   /* Everything that streams, as words, in reading order. */
   const parts = React.useMemo(() => {
@@ -651,7 +722,7 @@ function ReplyView({
                  with the answer's left edge. */
               <div className="word-in -ms-3.5 flex flex-wrap items-center gap-1">
                 <AnswerFeedback answerId={id} />
-                <AnswerActions getText={() => replyText(reply)} />
+                <AnswerActions getText={() => replyText(reply)} onDownload={download} />
               </div>
             ) : null
           }
