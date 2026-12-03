@@ -2,7 +2,7 @@
 
 This is a working, clickable prototype of the Government Information Center (GIC) citizen portal. It covers the AI assistant (landing and chat) and the browse side (services, documents and departments). It is a front-end prototype: there is no backend, every answer and catalogue entry is sample content, and nothing a citizen types leaves the browser.
 
-Status: up to date with `feature/chat-download` at `64543a3` (3 Dec 2026). The live prototype still runs `778e31c` from `main`.
+Status: up to date with `feature/chat-download` at `7180fbf` (3 Dec 2026), which https://gic-citizen-revamp-v2.vercel.app runs. The first live prototype still runs `778e31c` from `main`.
 
 | | |
 |---|---|
@@ -289,6 +289,7 @@ Rules the pages rely on:
 | `764b13b` | Thread no longer bounces while an answer streams (`overflow-anchor: none` on the thread) |
 | `778e31c` | One header for chat and browse; language menu and theme button on desktop; full-width bar up to 1440 px; section links no longer shift |
 | `64543a3` | Feedback in one pop-up with reasons; Copy as an icon; Download and Export chat as PDFs; Tamil header fits (branch `feature/chat-download`) |
+| `7180fbf` | Dark mode survives page loads and language switches (branch `feature/chat-download`) |
 
 A plain-language version is in `CHANGELOG.md` and `docs/CHANGELOG.pdf`.
 

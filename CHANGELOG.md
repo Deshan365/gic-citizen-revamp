@@ -27,6 +27,10 @@ On the branch `feature/chat-download`. Commit `64543a3`
 - The Tamil header no longer runs off the right side of the screen.
 - New chat shows its name when you hover over it.
 
+### Dark mode
+- Dark mode no longer turns itself off when a page loads. Commit `7180fbf`
+- Dark mode stays on when you change language. Commit `7180fbf`
+
 ### Still to do
 - A native speaker needs to check the new Sinhala and Tamil words.
 - Safari, Firefox and screen readers are not tested yet.
