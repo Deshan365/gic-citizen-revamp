@@ -3,7 +3,7 @@
 /**
  * Light or dark, chosen by the citizen and remembered; the system setting is
  * not followed, so everyone starts in light. The class is set before first
- * paint by THEME_SCRIPT in the root layout's <head> (server-rendered, so it
+ * paint by THEME_SCRIPT, first in the layout's <body> (server-rendered, so it
  * runs once and React never re-renders a <script>). This replaces
  * next-themes, whose script rendered from a client component and made
  * React 19 warn.
@@ -15,7 +15,7 @@ export type Theme = "light" | "dark"
 
 const KEY = "theme"
 
-/** Runs in <head> before the body paints: no flash for people who chose dark. */
+/** Runs before the page paints: no flash for people who chose dark. */
 export const THEME_SCRIPT = `try{if(localStorage.getItem("${KEY}")==="dark")document.documentElement.classList.add("dark")}catch(e){}`
 
 type Value = { resolvedTheme: Theme; setTheme: (theme: Theme) => void }
@@ -29,6 +29,17 @@ function subscribe(notify: () => void) {
   return () => observer.disconnect()
 }
 const read = (): Theme => (document.documentElement.classList.contains("dark") ? "dark" : "light")
+
+/* Held here too, for browsers that block storage. */
+let chosen: Theme | undefined
+function choice(): Theme | undefined {
+  if (chosen) return chosen
+  try {
+    return localStorage.getItem(KEY) === "dark" ? "dark" : undefined
+  } catch {
+    return undefined
+  }
+}
 
 /**
  * Switch with every transition paused, so the colours change at once instead
@@ -46,7 +57,13 @@ function apply(theme: Theme) {
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const resolvedTheme = React.useSyncExternalStore(subscribe, read, () => "light" as Theme)
+  /* Changing language brings a new <html> without the class, and THEME_SCRIPT
+     does not run again, so the choice goes back on before the next paint. */
+  React.useLayoutEffect(() => {
+    if (choice() === "dark") document.documentElement.classList.add("dark")
+  }, [])
   const setTheme = React.useCallback((theme: Theme) => {
+    chosen = theme
     try {
       localStorage.setItem(KEY, theme)
     } catch {

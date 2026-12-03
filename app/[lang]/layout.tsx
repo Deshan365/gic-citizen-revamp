@@ -31,11 +31,11 @@ export default async function LangLayout({
   return (
     /* Ask 9: the page language follows the chosen language. */
     <html lang={lang} suppressHydrationWarning className={fontClasses}>
-      <head>
-        {/* Sets dark before first paint for those who chose it. */}
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-      </head>
       <body className="flex min-h-dvh flex-col">
+        {/* Sets dark before first paint for those who chose it. It sits first
+            in the body: in <head> it made React lose its place now and then,
+            redraw the page and drop the dark choice (React error 418). */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <ThemeProvider>
           <LangProvider lang={lang}>
             <SiteHeader />
