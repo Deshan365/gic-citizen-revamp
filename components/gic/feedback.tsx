@@ -104,7 +104,7 @@ export function AnswerFeedback({ answerId }: { answerId: string }) {
               <Popover.Popup
                 className={cn(
                   SURFACE,
-                  "max-h-[var(--available-height)] w-[22rem] max-w-[calc(100vw-2rem)] origin-[var(--transform-origin)] overflow-y-auto overscroll-contain rounded-[2rem] p-4 outline-none",
+                  "max-h-[var(--available-height)] w-[22rem] max-w-[calc(100vw-2rem)] origin-[var(--transform-origin)] overflow-y-auto overscroll-contain rounded-[2rem] p-5 outline-none",
                   /* Opens from the thumb: from 80% and faint, 180 ms. */
                   "transition-[opacity,scale] duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)] data-[ending-style]:scale-[0.96] data-[ending-style]:opacity-0 data-[ending-style]:duration-150 data-[starting-style]:scale-[0.8] data-[starting-style]:opacity-[0.35] motion-reduce:data-[ending-style]:scale-100 motion-reduce:data-[starting-style]:scale-100"
                 )}
@@ -178,23 +178,23 @@ function FeedbackPanel({
 
   return (
     <>
-      <div className="flex items-start justify-between gap-3 ps-1">
-        <div className="flex flex-col gap-0.5 pt-2.5">
-          <Popover.Title id={`${id}-title`} className="text-[0.9375rem] font-medium">
-            {asking ? (kind === "up" ? f.helpful : f.wrong) : step === "sent" ? f.sent : f.thanks}
-          </Popover.Title>
-          {step === "thanks" ? (
-            <Popover.Description className="text-sm text-muted-foreground">{f.helps}</Popover.Description>
-          ) : null}
-        </div>
+      {/* The close button sits 6 px inside the corner, so its circle follows
+          the pop-up's curve; the title shares its centre line. */}
+      <div className="-me-3.5 -mt-3.5 flex items-center justify-between gap-3">
+        <Popover.Title id={`${id}-title`} className="text-base font-medium">
+          {asking ? (kind === "up" ? f.helpful : f.wrong) : step === "sent" ? f.sent : f.thanks}
+        </Popover.Title>
         <Popover.Close
           ref={closeRef}
           aria-label={f.close}
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,scale] duration-150 ease-out hover:bg-accent hover:text-foreground active:scale-[0.96] dark:hover:bg-white/10"
         >
           <XIcon className="size-4" aria-hidden="true" />
         </Popover.Close>
       </div>
+      {step === "thanks" ? (
+        <Popover.Description className="-mt-1.5 text-sm text-muted-foreground">{f.helps}</Popover.Description>
+      ) : null}
 
       <p role="status" className="sr-only">
         {step === "sending" ? f.sending : step === "sent" ? f.sent : ""}
@@ -204,7 +204,7 @@ function FeedbackPanel({
         <button
           type="button"
           onClick={() => setStep("form")}
-          className="mt-3 inline-flex min-h-11 w-fit items-center rounded-full bg-muted px-4 text-sm font-medium transition-[background-color,scale] duration-150 ease-out hover:bg-accent active:scale-[0.96] dark:bg-white/10 dark:hover:bg-white/15"
+          className="mt-4 inline-flex min-h-11 w-fit items-center rounded-full bg-muted px-4 text-sm font-medium transition-[background-color,scale] duration-150 ease-out hover:bg-accent active:scale-[0.96] dark:bg-white/10 dark:hover:bg-white/15"
         >
           {f.more}
         </button>
@@ -213,7 +213,7 @@ function FeedbackPanel({
       {asking ? (
         <form
           ref={formRef}
-          className="mt-3 flex flex-col gap-4 transition-opacity duration-200 ease-out starting:opacity-0"
+          className="mt-1 flex flex-col transition-opacity duration-200 ease-out starting:opacity-0"
           onSubmit={(e) => {
             e.preventDefault()
             if (!ready || step !== "form") return
@@ -222,11 +222,13 @@ function FeedbackPanel({
           }}
         >
           {kind === "down" ? (
-            <fieldset aria-labelledby={`${id}-title`} className="flex min-w-0 flex-wrap gap-2">
+            /* One reason per line, easy to scan in every language. The rows
+               reach past the text, so each circle lines up with the title. */
+            <fieldset aria-labelledby={`${id}-title`} className="-mx-3 mb-4 min-w-0">
               {REASONS.map((reason) => (
                 <label
                   key={reason}
-                  className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[1.375rem] border border-input py-2 ps-3 pe-4 text-sm transition-[background-color,border-color] duration-150 ease-out hover:bg-accent has-checked:border-foreground has-checked:bg-muted has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring dark:has-checked:bg-white/10"
+                  className="flex min-h-11 cursor-pointer items-center gap-3 rounded-[1.375rem] px-3 py-2 text-[0.9375rem] transition-[background-color] duration-150 ease-out hover:bg-muted has-checked:bg-muted has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-ring dark:hover:bg-white/5 dark:has-checked:bg-white/10"
                 >
                   <input
                     type="radio"
@@ -238,27 +240,30 @@ function FeedbackPanel({
                   />
                   <span
                     aria-hidden="true"
-                    className="size-4 shrink-0 rounded-full border border-muted-foreground peer-checked:border-[5px] peer-checked:border-foreground"
+                    className="size-[1.125rem] shrink-0 rounded-full border-[1.5px] border-muted-foreground peer-checked:border-[5.5px] peer-checked:border-foreground"
                   />
                   {f.reasons[reason]}
                 </label>
               ))}
             </fieldset>
           ) : null}
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={`${id}-comment`} className="ps-1 text-sm text-muted-foreground">
-              {f.comment}
-            </label>
-            <textarea
-              id={`${id}-comment`}
-              value={draft.comment}
-              onChange={(e) => onDraft({ ...draft, comment: e.target.value })}
-              maxLength={1000}
-              className="h-24 resize-none rounded-2xl border border-input bg-card px-4 py-3 text-base outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring"
-            />
-          </div>
+          <label htmlFor={`${id}-comment`} className="mb-1.5 text-sm text-muted-foreground">
+            {kind === "down" ? f.commentOptional : f.comment}
+          </label>
+          <textarea
+            id={`${id}-comment`}
+            value={draft.comment}
+            onChange={(e) => onDraft({ ...draft, comment: e.target.value })}
+            maxLength={1000}
+            className="field-sizing-content max-h-40 min-h-20 resize-none rounded-[0.75rem] border border-input bg-card px-3.5 py-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring"
+          />
+          {/* Said before Submit, where it can still change the choice. */}
+          <p id={`${id}-audit`} className="mt-4 mb-3 text-[0.8125rem] text-pretty text-muted-foreground">
+            {f.audit}
+          </p>
           <button
             type="submit"
+            aria-describedby={`${id}-audit`}
             aria-disabled={!ready || step !== "form"}
             className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-primary px-4 text-[0.9375rem] font-medium text-primary-foreground transition-[background-color,color,scale] duration-150 ease-out active:scale-[0.96] aria-disabled:cursor-not-allowed aria-disabled:bg-muted aria-disabled:text-muted-foreground aria-disabled:active:scale-100 dark:aria-disabled:bg-white/10 dark:aria-disabled:text-neutral-300"
           >
