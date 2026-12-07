@@ -2,7 +2,7 @@
 
 This is a working, clickable prototype of the Government Information Center (GIC) citizen portal. It covers the AI assistant (landing and chat) and the browse side (services, documents and departments). It is a front-end prototype: there is no backend, every answer and catalogue entry is sample content, and nothing a citizen types leaves the browser.
 
-Status: up to date with `feature/chat-download` at `214b081` (3 Dec 2026), which https://gic-citizen-revamp-v2.vercel.app runs. The first live prototype still runs `778e31c` from `main`.
+Status: up to date with `main` (7 Dec 2026), after `feature/chat-download` was merged. https://gic-citizen-revamp-v2.vercel.app runs this code. The first live prototype, https://gic-citizen-revamp.vercel.app, still runs `778e31c`.
 
 | | |
 |---|---|
